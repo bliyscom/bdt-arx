@@ -68,9 +68,10 @@ jobs:
         run: |
           yosys -p "read_verilog hw/bdt_arx_v3.v; synth_xilinx -top bdt_arx_v3_core -flatten; stat"
           yosys -p "read_verilog hw/bdt_arx_v3.v; synth_xilinx -top bdt_arx_v3_stream -flatten; stat"
-      - name: Synthesize BDT-ARX v0.4 streaming core (zero-mux Hamiltonian 8-cycle)
+      - name: Synthesize BDT-ARX v0.4 and v0.5 streaming cores (zero-mux Hamiltonian 8-cycle)
         run: |
           yosys -p "read_verilog hw/bdt_arx_v4.v; synth_xilinx -top bdt_arx_v4_stream -flatten; stat"
+          yosys -p "read_verilog hw/bdt_arx_v5.v; synth_xilinx -top bdt_arx_v5_stream -flatten; stat"
 
   ecp5_pnr:
     runs-on: ubuntu-latest
@@ -78,14 +79,14 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install Yosys + nextpnr-ecp5 + fpga-trellis + iverilog
         run: sudo apt-get update && sudo apt-get install -y yosys nextpnr-ecp5 fpga-trellis iverilog
-      - name: Verify all 3 RTL cores bit-for-bit against official KATs (iverilog)
+      - name: Verify all 4 RTL cores bit-for-bit against official KATs (iverilog)
         run: |
-          iverilog -o sim_all hw/bdt_arx_v4.v hw/ref_chacha20.v hw/ref_ascon128.v hw/tb_verify_all.v
+          iverilog -o sim_all hw/bdt_arx_v5.v hw/bdt_arx_v4.v hw/ref_chacha20.v hw/ref_ascon128.v hw/tb_verify_all.v
           vvp sim_all | tee rtl_sim.log
           grep -q "ALL RTL KAT CHECKS PASSED" rtl_sim.log
-      - name: Head-to-Head ECP5-85F P&R (BDT-ARX v0.4 vs. ChaCha20 vs. Ascon-128)
+      - name: Head-to-Head ECP5-85F P&R (BDT-ARX v0.5 vs. v0.4 vs. ChaCha20 vs. Ascon-128)
         run: |
-          for target in "hw/bdt_arx_v4.v:bdt_arx_v4_stream" "hw/ref_chacha20.v:ref_chacha20_stream" "hw/ref_ascon128.v:ref_ascon128_stream"; do
+          for target in "hw/bdt_arx_v5.v:bdt_arx_v5_stream" "hw/bdt_arx_v4.v:bdt_arx_v4_stream" "hw/ref_chacha20.v:ref_chacha20_stream" "hw/ref_ascon128.v:ref_ascon128_stream"; do
             f="${target%%:*}"; top="${target##*:}"
             echo "===== TARGET: $top ($f) ====="
             yosys -q -p "read_verilog $f; synth_ecp5 -top $top -json ${top}.json"

@@ -15,6 +15,15 @@ module tb_verify_all;
     integer fails = 0;
     integer i;
 
+    reg v5_lk = 0, v5_lb = 0, v5_st = 0, v5_ro = 0;
+    reg [63:0] v5_in = 0;
+    wire [63:0] v5_out;
+    wire v5_done;
+    bdt_arx_v5_stream #(.ROUNDS(16)) u_v5 (
+        .clk(clk), .rst_n(rst_n), .load_key(v5_lk), .load_blk(v5_lb),
+        .start(v5_st), .read_out(v5_ro), .data_in(v5_in), .data_out(v5_out), .done(v5_done)
+    );
+
     reg v4_lk = 0, v4_lb = 0, v4_st = 0, v4_ro = 0;
     reg [63:0] v4_in = 0;
     wire [63:0] v4_out;
@@ -54,6 +63,8 @@ module tb_verify_all;
         end
     endtask
 
+    reg [63:0] v5_exp0 [0:7];
+    reg [63:0] v5_exp1 [0:7];
     reg [63:0] v4_exp0 [0:7];
     reg [63:0] v4_exp1 [0:7];
     reg [63:0] v4_k1   [0:3];
@@ -62,6 +73,16 @@ module tb_verify_all;
     reg [63:0] as_exp1 [0:4];
 
     initial begin
+        v5_exp0[0] = 64'h4613bc4a77b4d8c9; v5_exp0[1] = 64'hb501235938d637f1;
+        v5_exp0[2] = 64'h53f2d6f050e743dd; v5_exp0[3] = 64'h2acc141032f2b7eb;
+        v5_exp0[4] = 64'hd6e898e691e570e0; v5_exp0[5] = 64'he3101ab75e65ec90;
+        v5_exp0[6] = 64'h67a12bad751d7d4d; v5_exp0[7] = 64'h62c018505df29c9f;
+
+        v5_exp1[0] = 64'hec7aea460fc4a9b8; v5_exp1[1] = 64'hb6e1e50f841b6962;
+        v5_exp1[2] = 64'h4e548b42a5e69811; v5_exp1[3] = 64'h0c0a54f88810c5ec;
+        v5_exp1[4] = 64'h09dbbb22d5279553; v5_exp1[5] = 64'h638b169d75a246ab;
+        v5_exp1[6] = 64'h667fba8e01eab3ab; v5_exp1[7] = 64'h00026d79998bf3a8;
+
         v4_exp0[0] = 64'hc4cfa3ace1e3fd58; v4_exp0[1] = 64'hfe9143bb49e7af0f;
         v4_exp0[2] = 64'hf4f61a54f38105b0; v4_exp0[3] = 64'hc785d02ecbe2f7b4;
         v4_exp0[4] = 64'h543829e8764d98b0; v4_exp0[5] = 64'hb704d3e4f1ba1878;
@@ -89,6 +110,32 @@ module tb_verify_all;
 
         repeat (3) @(negedge clk);
         rst_n = 1;
+
+        // --- Test 0a: BDT-ARX v0.5 KAT-0 ---
+        for (i = 0; i < 4; i = i + 1) begin @(negedge clk); v5_lk = 1; v5_in = 64'd0; end
+        @(negedge clk); v5_lk = 0;
+        for (i = 0; i < 8; i = i + 1) begin @(negedge clk); v5_lb = 1; v5_in = 64'd0; end
+        @(negedge clk); v5_lb = 0; v5_st = 1;
+        @(negedge clk); v5_st = 0;
+        wait (v5_done);
+        for (i = 0; i < 8; i = i + 1) begin
+            @(negedge clk); check64("BDT-v5-KAT0", v5_out, v5_exp0[i]); v5_ro = 1;
+        end
+        @(negedge clk); v5_ro = 0;
+        $display("[0a] BDT-ARX-16 v0.5 KAT-0: PASS");
+
+        // --- Test 0b: BDT-ARX v0.5 KAT-1 ---
+        for (i = 0; i < 4; i = i + 1) begin @(negedge clk); v5_lk = 1; v5_in = v4_k1[i]; end
+        @(negedge clk); v5_lk = 0;
+        for (i = 0; i < 8; i = i + 1) begin @(negedge clk); v5_lb = 1; v5_in = i; end
+        @(negedge clk); v5_lb = 0; v5_st = 1;
+        @(negedge clk); v5_st = 0;
+        wait (v5_done);
+        for (i = 0; i < 8; i = i + 1) begin
+            @(negedge clk); check64("BDT-v5-KAT1", v5_out, v5_exp1[i]); v5_ro = 1;
+        end
+        @(negedge clk); v5_ro = 0;
+        $display("[0b] BDT-ARX-16 v0.5 KAT-1: PASS");
 
         // --- Test 1a: BDT-ARX v0.4 KAT-0 ---
         for (i = 0; i < 4; i = i + 1) begin @(negedge clk); v4_lk = 1; v4_in = 64'd0; end
