@@ -27,7 +27,7 @@
   linkcolor=iacrblue,
   citecolor=iacrblue,
   urlcolor=iacrblue,
-  pdftitle={BDT-ARX: A Constant-Time, Lookup-Table-Free 512-Bit ARX Block Cipher with Zero-Mux Hamiltonian Cubic Routing (long version)},
+  pdftitle={BDT-ARX v0.5: A Constant-Time, Lookup-Table-Free 512-Bit ARX Block Cipher with Zero-Mux Hamiltonian Cubic Routing (long version)},
   pdfauthor={Babey Dimla Tonny}
 }
 
@@ -47,7 +47,7 @@
 \newtheorem{remark}{Remark}[section]
 
 % IACR ToSC-style compact title header
-\title{\textbf{BDT-ARX: A Constant-Time, Lookup-Table-Free\\512-Bit ARX Block Cipher with Zero-Mux\\Hamiltonian Cubic Routing (long version)}}
+\title{\textbf{BDT-ARX v0.5: A Constant-Time, Lookup-Table-Free\\512-Bit ARX Block Cipher with Cross-Pair Diffusion\\and Zero-Mux Hamiltonian Routing (long version)}}
 \author{
   Babey Dimla Tonny\\
   \small Center of Excellence in Eco-informatics, School of Science\\
@@ -60,14 +60,14 @@
 \maketitle
 
 \begin{abstract}
-We present \textbf{BDT-ARX} (\texttt{v0.4}), a constant-time, lookup-table-free 512-bit symmetric block cipher parameterized by a 256-bit key and designed for portable general-purpose software and memory-free FPGA hardware. Each round executes four parallel 2-operand 64-bit Add--Rotate--Xor (ARX) half-rounds with XOR round-key injection, zero-gate dual rotations $\rho = (13,29,43,53)$ and $\tau = (7,19,31,41)$, SHA-256-style Nothing-Up-My-Sleeve (NUMS) round constants, and a single fixed Hamiltonian 8-cycle vertex permutation $\pi : i \mapsto (i+5)\bmod 8$ derived from the eight corners of a $2\times 2\times 2$ cube (orbit $[0,5,2,7,4,1,6,3]$). This period-1 permutation crosses cube halves $\{0..3\}\leftrightarrow\{4..7\}$ on 6/8 edges (with no proper invariant subset) and flips even/odd ARX lane parity on all 8/8 edges while compiling to \emph{zero logic gates and zero multiplexers} in silicon.
+We present \textbf{BDT-ARX} (\texttt{v0.5}, \texttt{Mix2}), a constant-time, lookup-table-free 512-bit symmetric block cipher parameterized by a 256-bit key and designed for memory-free FPGA hardware and portable software. Each round executes four parallel 2-operand 64-bit Add--Rotate--Xor (ARX) half-rounds with XOR round-key injection, zero-gate dual rotations $\rho = (13,29,43,53)$ and $\tau = (7,19,31,41)$, SHA-256-style Nothing-Up-My-Sleeve (NUMS) round constants, a 2-stage invertible 2-tap cross-pair XOR diffusion layer (zero extra adders, zero carry chains), and a single fixed Hamiltonian 8-cycle vertex permutation $\pi_5 : i \mapsto (i+5)\bmod 8$ derived from a $2\times 2\times 2$ cube (orbit $[0,5,2,7,4,1,6,3]$, 6/8 direct cross-half edges, 8/8 parity flips, zero multiplexers).
 
-We document the complete adversarial design--audit--redesign cycle across four major iterations (\texttt{v0.1}--\texttt{v0.4}), including an exact 64-bit Z3 SMT discovery of a probability-1, full-round weak-key decoupling break affecting $2^{240}$ keys in the archived key-dependent \texttt{v0.2} draft, an intermediate muxed cross-half fix (\texttt{v0.3}) that still admitted a 3-round phase-2 linear approximation of weight~$0$, and the zero-mux Hamiltonian design (\texttt{v0.4}) that eliminates both defects structurally across all $2^{256}$ keys.
+Crucially, this long-version manuscript documents \emph{two} severe real breaks discovered by our own exact 64-bit Z3 SMT audits and eliminated structurally before publication: (i) a probability-1, full-round weak-key decoupling break affecting $2^{240}$ keys in archived \texttt{v0.2} (Proposition~\ref{prop:weakkey}), and (ii) a probability-$2^{-15}$ full 16-round ($2^{-19}$ at 20-round) single-bit $(w_3 \leftrightarrow w_7)$ bounce differential trail affecting \emph{all} $2^{256}$ keys in archived \texttt{v0.4} (Proposition~\ref{prop:bounce}, empirically confirmed at \textbf{6 / 200,000} hits vs.\ $2^{-15}$ predicted). Adding the \texttt{Mix2} cross-pair XOR layer in \texttt{v0.5} drives the \texttt{v0.4} killer trail to \textbf{0 / 200,000}, triples the exact 2-round Z3 differential optimum from $\mathrm{OPT}_{\text{diff}}(2)=1$ to \textbf{3} ($\mathrm{OPT}_{\text{diff}}(3)\ge 4$, $\mathrm{OPT}_{\text{diff}}(4)\ge 6$, sub-additive $\mathrm{OPT}_{\text{diff}}(16)\ge 24$), raises HiGHS 2-round linear UB from $0.0$ to $2.0$, and drops \emph{all six} 16-key empirical attacks (including 4-bit and 8-bit integral cubes) to the sampling noise floor by \textbf{$R=6$} ($2.7\times$ earlier than \texttt{v0.4}).
 
-In a unified 7-trial pure Rust benchmark (no SIMD intrinsics, no AES-NI, no lookup tables), \texttt{BDT-ARX-16} (\texttt{v0.4}) achieves a median \textbf{961.57\,MB/s} scalar, \textbf{1,278.57\,MB/s} 4-way interleaved (\textbf{2.52$\times$} scalar \texttt{ChaCha20} at 507.36\,MB/s), and \textbf{585.74\,MB/s} in realistic 1\,MiB CTR XOR encryption with Davies--Meyer feedforward (\textbf{1.52$\times$} scalar \texttt{ChaCha20} CTR at 386.36\,MB/s). All \textbf{10,000}-pair invertibility checks pass, official Python/Rust/\texttt{iverilog} Known-Answer Test (KAT) vectors agree bit-for-bit, all \textbf{8/8} implemented NIST SP~800-22 tests (9 $p$-values) pass across \texttt{v0.2}, \texttt{v0.3}, and \texttt{v0.4} (27/27 $p$-values $\ge 0.01$ on $10^6$ live bits each), and all 16-key empirical attacks (differential, MSB related-key, cancelling MSB related-key, rotational, linear, and multi-key integral cubes) settle at the sampling noise floor for $R\in\{16,20\}$. Exact 64-bit HiGHS MILP solving proves $\mathrm{OPT}_{\text{diff}}(2)=1.0$ (0.80\,s) and $\mathrm{OPT}_{\text{lin}}(3)=1.0$ (0.71\,s) uniformly across all $2^{256}$ keys, yielding sub-additive lower bounds $\ge 8$ (differential) and $\ge 5$ (linear) at $R=16$, while transparently disclosing a feasible weight-$\le 5$ 6-round differential characteristic that mandates $R \ge 16$. All three streaming RTL cores (\texttt{bdt\_arx\_v4\_stream}, RFC~8439 \texttt{ref\_chacha20\_stream}, and \texttt{ref\_ascon128\_stream}) pass bit-exact \texttt{iverilog} verification in continuous integration. On Xilinx 7-series synthesis (\texttt{Yosys~0.52}), \texttt{BDT-ARX-16} drops to \textbf{2,060 LUTs} ($-62.2\%$ vs.\ \texttt{v0.2}), \textbf{0 \texttt{MUXF7}}, \textbf{0 \texttt{MUXF8}}, and \textbf{0 BRAMs/DSPs}. On real Lattice ECP5-85F place-and-route (\texttt{nextpnr-ecp5}), \texttt{BDT-ARX-16} outperforms KAT-verified \texttt{ChaCha20} head-to-head (\textbf{96.37 vs.\ 58.59\,MHz}, \textbf{362.8 vs.\ 178.6\,MB/s} [$2.03\times$], \textbf{$-10.4\%$} LUTs, \textbf{2.27$\times$ MB/s/kLUT}), while candidly reporting carry-free bitsliced \texttt{Ascon-128} (219.93\,MHz, 676.7\,MB/s) as the FPGA efficiency leader. \textbf{BDT-ARX is an experimental, unaudited research primitive intended for open cryptanalysis, \emph{not} production deployment.}
+All \textbf{10,000}-pair invertibility checks pass, Python/Rust/\texttt{iverilog} Known-Answer Tests agree bit-for-bit, and all \textbf{8/8} implemented NIST SP~800-22 tests (9 $p$-values) pass on $10^6$ live bits of \texttt{v0.5} ($p\in[0.1167, 0.3881]$). In pure portable Rust, \texttt{BDT-ARX-16} (\texttt{v0.5}) reaches \textbf{575.61\,MB/s} 4-way ($0.97\times$ scalar \texttt{ChaCha20}) and \textbf{511.18\,MB/s} 1\,MiB CTR ($0.87\times$). Remarkable hardware absorption occurs on Xilinx 7-series (\texttt{Yosys~0.52}): the entire \texttt{Mix2} layer folds into unused 6-input LUT slots, yielding \textbf{2,060 LUTs (+0 extra vs.\ \texttt{v0.4})}, \textbf{131 \texttt{CARRY4}}, \textbf{0 \texttt{MUXF7/F8}}, and \textbf{0 BRAMs/DSPs}. On real Lattice ECP5-85F place-and-route (\texttt{nextpnr-ecp5}, CI run \texttt{51777033779}), KAT-verified \texttt{bdt\_arx\_v5\_stream} defeats RFC~8439 \texttt{ChaCha20} head-to-head (\textbf{84.70 vs.\ 58.59\,MHz} [$1.45\times$], \textbf{318.9 vs.\ 178.6\,MB/s} [$1.79\times$], \textbf{87.1 vs.\ 55.3\,MB/s/kLUT} [$1.58\times$]), while candidly reporting carry-free bitsliced \texttt{Ascon-128} (219.93\,MHz, 676.7\,MB/s) as the FPGA efficiency leader. \textbf{BDT-ARX is an experimental, unaudited research primitive intended for open cryptanalysis, \emph{not} production deployment.}
 
 \medskip
-\noindent\textbf{Keywords:} ARX block cipher $\cdot$ cubic permutation routing $\cdot$ Hamiltonian 8-cycle $\cdot$ constant-time cryptography $\cdot$ MILP/SAT cryptanalysis $\cdot$ weak-key break $\cdot$ FPGA place-and-route $\cdot$ Lattice ECP5 $\cdot$ Xilinx 7-series
+\noindent\textbf{Keywords:} ARX block cipher $\cdot$ Hamiltonian 8-cycle $\cdot$ cross-pair diffusion $\cdot$ Z3 SMT cryptanalysis $\cdot$ differential bounce break $\cdot$ weak-key break $\cdot$ FPGA place-and-route $\cdot$ Lattice ECP5 $\cdot$ Xilinx 7-series
 \end{abstract}
 
 \tableofcontents
@@ -222,8 +222,14 @@ Figure~\ref{fig:datapath} illustrates the complete combinational datapath of one
   with pairwise coprime rotation constants $\rho = (13,29,43,53)$ and $\tau = (7,19,31,41)$. The even-lane rotations $\tau_p$ immediately scatter carry-free MSB ($2^{63}$) differences into lower bit positions on the very next round.
   \item \textbf{Fixed Hamiltonian 8-cycle routing:}
   \[
-    w'_{(i+5)\bmod 8} = a_i, \qquad i\in\{0,\dots,7\}.
+    w'_{(i+5)\bmod 8} = b_i, \qquad i\in\{0,\dots,7\},
   \]
+  preceded in \textbf{\texttt{BDT-ARX v0.5} (\texttt{Mix2})} by a 2-stage invertible 2-tap cross-pair XOR diffusion layer (zero extra adders, zero carry chains, zero muxes):
+  \begin{align*}
+    \text{Stage A (even}\!\to\!\text{odd):}\quad b_{2p+1} &= a_{2p+1} \oplus (a_{(2p+2)\bmod 8} \lll 11) \oplus (a_{(2p+4)\bmod 8} \lll 23),\\
+    \text{Stage B (odd}\!\to\!\text{even):}\quad b_{2p}   &= a_{2p}   \oplus (b_{(2p+3)\bmod 8} \lll 17) \oplus (b_{(2p+5)\bmod 8} \lll 37),
+  \end{align*}
+  for $p\in\{0,1,2,3\}$. Stage~A and Stage~B are exact involutions when applied in reverse order ($B^{-1}=B$, $A^{-1}=A$ since each stage updates only one parity class using exclusively the opposite parity class).
 \end{enumerate}
 
 \begin{figure}[htbp]
@@ -357,7 +363,8 @@ A core strength of transparent cipher engineering is documenting every failure u
     \texttt{v0.1} & $2^3$ cube, \texttt{xorshift64*} & Linear PRG; 665.11\,MB/s scalar & Added 256-bit key + SHA-256 NUMS constants \\
     \texttt{v0.2} & 16:1 key-dep.\ 4-cycle & \textbf{$2^{240}$ weak-key break} (Z3 found) & Replaced with key-indep.\ cross-half twists \\
     \texttt{v0.3} & $M_0\!\to\!M_1\!\to\!M_2$ + 3-op add & 3r ph.-2 lin.\ weight 0; 3:1 mux & Replaced with fixed $\pi_5$ + 2-op XOR-key ARX \\
-    \textbf{\texttt{v0.4}} & \textbf{Fixed $\pi_5$ (H8) + 2-op ARX} & \textbf{0 weak keys, 0 muxes, 1,278.57\,MB/s} & \textbf{Final specification (default $R=16$)} \\
+    \texttt{v0.4} & Fixed $\pi_5$ (H8) + 2-op ARX & \textbf{$2^{-15}$ 16r bounce break} (Z3 found) & Added \texttt{Mix2} cross-pair XOR (0 extra LUTs) \\
+    \textbf{\texttt{v0.5}} & \textbf{\texttt{v0.4} + \texttt{Mix2} XOR} & \textbf{0 weak keys, $\mathrm{OPT}_2=3$, noise @ $R=6$} & \textbf{Current flagship (default $R=16$)} \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -387,6 +394,26 @@ We verified Proposition~\ref{prop:weakkey} directly against the implementation:
   \item $K=0$, $R=20$, $\Delta w_0 = 1$: lanes $(w_4,\dots,w_7)$ remained byte-for-byte identical in \textbf{1,000 / 1,000} random plaintexts (probability~$1$).
   \item Random upper-60-bit weak key (\texttt{0x...0} in all four words), $R=20$, $\Delta w_0 = 1$: lanes $(w_4,\dots,w_7)$ remained identical in \textbf{200 / 200} random plaintexts (probability~$1$), versus \textbf{0 / 100} on non-weak \texttt{KAT-1}.
 \end{itemize}
+
+\subsection{Full-Round Single-Bit Bounce Break in Archived \texttt{v0.4}}
+\label{sec:bouncebreak}
+When we replaced LP-relaxation MILP with an exact 64-bit Z3 SMT prover augmented by Matsui sub-round cuts (\path{formal_analysis/prove_bounds_v4.py}), Z3 solved \texttt{BDT-ARX v0.4} dramatically faster than HiGHS---and exposed a \textbf{complete, full-round differential break across \emph{all} $2^{256}$ keys}.
+
+\begin{proposition}[Full-round $(w_3 \leftrightarrow w_7)$ bounce break in \texttt{BDT-ARX v0.4}]
+\label{prop:bounce}
+In \texttt{BDT-ARX v0.4} (without \texttt{Mix2}), for every round count $R \ge 1$ and every 256-bit key $K\in(\mathbb{Z}_{2^{64}})^4$, a single-bit difference on odd lane $w_3$ propagates with probability $2^{-1}$ (or $2^0=1$ when active at bit~63) through even lane $a_2 = s_2 \lll 19$ with $a_3 = 0$, is routed by $\pi_5(2)=7$ to odd lane $w_7$, propagates through $a_6 = s_6 \lll 41$ with $a_7 = 0$, and is routed by $\pi_5(6)=3$ back to $w_3$, shifting the bit position by $19+41=60\equiv -4\pmod{64}$ every 2 rounds.
+\end{proposition}
+\begin{proof}
+At pair $p=1$ with $(\Delta w_2, \Delta w_3) = (0, 2^k)$, choosing $\Delta s_2 = 2^k$ satisfies $\mathrm{xdp}^+(0,2^k\to 2^k)=2^{-1}$ for $k<63$ (and $1$ for $k=63$), cancels $\Delta a_3 = (\Delta w_3 \oplus \Delta s_2)\lll 29 = 0$, and outputs $\Delta a_2 = 2^{(k+19)\bmod 64}$. Under $\pi_5$, index $2\mapsto 7$. Identically at pair $p=3$ with $(\Delta w_6,\Delta w_7)=(0,2^m)$, choosing $\Delta s_6=2^m$ cancels $\Delta a_7=0$ and outputs $\Delta a_6=2^{(m+41)\bmod 64}$, which $\pi_5$ maps $6\mapsto 3$. Because key addition/XOR is cancelled in the XOR difference, the trail holds identically for \emph{all} $2^{256}$ keys.
+\end{proof}
+
+Empirical verification directly on \texttt{BDT-ARX v0.4} confirmed Proposition~\ref{prop:bounce}:
+\begin{itemize}[leftmargin=1.6em]
+  \item $R=6$: $\Delta w_3 = 2^3 \to \Delta w_3 = 2^{55}$ (weight $5$, $2^{-5}=0.03125$): \textbf{642 / 20,000 hits} ($0.032100$).
+  \item $R=16$ (full default rounds!): $\Delta w_3 = 2^{63} \to \Delta w_3 = 2^{31}$ (weight $15$, $2^{-15}=0.0000305$): \textbf{6 / 200,000 hits} ($0.000030$).
+  \item $R=20$: $\Delta w_3 = 2^{63} \to \Delta w_3 = 2^{23}$ (exact weight $19$, $2^{-19}$).
+\end{itemize}
+Our earlier \texttt{MK-Diff} test missed this because it injected only $e_0$ ($\Delta w_0=1$) and averaged single-bit output marginals rather than targeting $\Delta w_3$ with exact full-block difference pairs. Adding the \texttt{Mix2} cross-pair XOR layer in \texttt{v0.5} eliminates the bounce trail structurally: \textbf{0 / 200,000 hits} on the identical killer difference at $R=16$, while tripling $\mathrm{OPT}_{\text{diff}}(2)$ from $1$ to $\mathbf{3}$.
 
 \subsection{Intermediate \texttt{v0.3} Redesign and Residual Bottlenecks}
 Version \texttt{v0.3} replaced the key-dependent 16:1 twist with three alternating key-independent cross-half double-twists $M_0\to M_1\to M_2$ (period 3) and added zero-gate even-lane rotations $\tau=(7,19,31,41)$. This eliminated the $2^{240}$ weak-key break completely (\textbf{0 / 1,000 decoupled}) and raised exact 64-bit Z3 $R=2$ weight from $0$ to $1$ uniformly across all $2^{256}$ keys. However, phase-shifted MILP solving (Section~\ref{sec:formal}) uncovered a 3-round linear approximation of weight~$0$ at phase~2 ($M_2\to M_0\to M_1$), while hardware synthesis revealed residual 3:1 permutation muxes (369 \texttt{MUXF7}) and a 3-operand adder critical path. Both issues were resolved directly by \texttt{v0.4}.
@@ -453,8 +480,16 @@ To avoid cross-binary compiler differences and thermal drift, \path{rust_port/sr
     \textbf{\texttt{BDT-ARX-16 v0.4} (4-way, reg)}                  & \textbf{1,278.57} & $[1{,}244.41, 1{,}385.85]$ & $\mathbf{2.52\times}$ \\
     \textbf{\texttt{BDT-ARX-16 v0.4} (4-way, 1\,MiB CTR)}           & \textbf{585.74} & $[530.42, 633.87]$ & $\mathbf{1.52\times}$ (CTR) \\
     \texttt{BDT-ARX-20 v0.4} (scalar, reg)                          & 777.34 & $[696.49, 811.57]$ & $1.53\times$ \\
-    \textbf{\texttt{BDT-ARX-20 v0.4} (4-way, reg)}                  & \textbf{1,049.88} & $[963.58, 1{,}096.20]$ & $\mathbf{2.07\times}$ \\
+    \texttt{BDT-ARX-20 v0.4} (4-way, reg)                    & 1,049.88 & $[963.58, 1{,}096.20]$ & $2.07\times$ \\
     \texttt{BDT-ARX-20 v0.4} (4-way, 1\,MiB CTR)                    & 474.80 & $[408.59, 561.06]$ & $1.23\times$ (CTR) \\
+    \midrule
+    \texttt{ChaCha20} (scalar, reg; \path{bdt_arx_v5.rs})      & 593.76 & $[562.93, 610.35]$ & $1.00\times$ (v5 run) \\
+    \texttt{ChaCha20} (scalar, 1\,MiB CTR; \path{bdt_arx_v5.rs}) & 585.40 & $[439.23, 590.31]$ & $1.00\times$ (CTR) \\
+    \texttt{BDT-ARX-16 v0.5} (scalar, reg)                          & 547.91 & $[469.00, 559.69]$ & $0.92\times$ \\
+    \textbf{\texttt{BDT-ARX-16 v0.5} (4-way, reg)}                  & \textbf{575.61} & $[558.20, 600.32]$ & $\mathbf{0.97\times}$ \\
+    \textbf{\texttt{BDT-ARX-16 v0.5} (1\,MiB CTR)}                  & \textbf{511.18} & $[437.82, 513.66]$ & $\mathbf{0.87\times}$ (CTR) \\
+    \texttt{BDT-ARX-20 v0.5} (4-way, reg)                           & 468.76 & $[384.34, 480.57]$ & $0.79\times$ \\
+    \texttt{BDT-ARX-20 v0.5} (1\,MiB CTR)                           & 423.15 & $[294.94, 424.32]$ & $0.72\times$ (CTR) \\
     \bottomrule
   \end{tabular}
   \vspace{2pt}
@@ -542,6 +577,25 @@ Figure~\ref{fig:attacks} and Tables~\ref{tab:atk_v2}--\ref{tab:atk_v4} compare t
   \end{tabular}
 \end{table}
 
+\begin{table}[htbp]
+  \centering
+  \caption{Strengthened 16-key empirical cryptanalysis on flagship \texttt{BDT-ARX v0.5} (\texttt{Mix2}). \textbf{All six attacks reach the sampling noise floor by $R=6$} ($2.7\times$ earlier than \texttt{v0.4}).}
+  \label{tab:atk_v5}
+  \footnotesize\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}rcccccc@{}}
+    \toprule
+    $R$ & \texttt{MK-Diff} & \texttt{RK-MSB} & \texttt{RK-Cancel} & \texttt{Rot($\lll 1$)} & \texttt{Lin} (50K) & \texttt{MK-Cube} mean(max) 4b / 8b \\
+    \midrule
+    4  & \textbf{0.0028} & \textbf{0.0048} & 0.4770 & \textbf{0.0036} & \textbf{0.0145} & \textbf{0.12(1) / 0.25(2)} \\
+    \textbf{6}  & \textbf{0.0027} & \textbf{0.0039} & \textbf{0.0043} & \textbf{0.0038} & \textbf{0.0140} & \textbf{0.19(1) / 0.00(0)} \\
+    8  & 0.0026 & 0.0038 & 0.0043 & 0.0039 & 0.0128 & 0.38(2) / 0.31(1) \\
+    12 & 0.0026 & 0.0039 & 0.0041 & 0.0038 & 0.0136 & 0.25(2) / 0.25(2) \\
+    16 & 0.0026 & 0.0048 & 0.0038 & 0.0035 & 0.0134 & 0.12(1) / 0.19(1) \\
+    20 & 0.0032 & 0.0037 & 0.0036 & 0.0041 & 0.0157 & 0.25(1) / 0.12(1) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
 Comparing Table~\ref{tab:atk_v3} and Table~\ref{tab:atk_v4} reveals consistent structural gains in \texttt{v0.4}: rotational bias at $R=4$ drops $12.1\times$ ($0.1498 \to 0.0124$), integral cube survival at $R=8$ drops $3.2\text{--}4.8\times$ ($12.62/9.94 \to 3.94/2.06$ zero bytes), \texttt{MK-Diff} at $R=12$ drops $2.2\times$ ($0.0591 \to 0.0268$), and \texttt{RK-Cancel} at $R=12$ drops $1.8\times$ ($0.0255 \to 0.0140$).
 
 % =============================================================================
@@ -623,7 +677,7 @@ Table~\ref{tab:z3_milp}, Table~\ref{tab:phase_v3}, and Figure~\ref{fig:milp} sum
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{fig6_milp_bounds.pdf}
-  \caption{(A) Provable uniform sub-additive lower bounds for \texttt{BDT-ARX v0.4} across all $2^{256}$ keys, contrasted against \texttt{v0.2}'s weak-key differential weight of $0$ for all $R$. (B) Low-round 64-bit feasible characteristic weights discovered by HiGHS MILP for \texttt{v0.3} and \texttt{v0.4}.}
+  \caption{(A) Proven exact/sub-additive differential bounds comparing flagship \texttt{v0.5} ($\ge 24$ at $R=16$), broken \texttt{v0.4} ($15$ at $R=16$, Proposition~\ref{prop:bounce}), and \texttt{v0.2} weak keys ($0$ for all $R$). (B) Exact 64-bit Z3 SMT trail growth for $R=1\text{--}6$ plus HiGHS 2-round linear UB.}
   \label{fig:milp}
 \end{figure}
 
@@ -648,6 +702,26 @@ Table~\ref{tab:z3_milp}, Table~\ref{tab:phase_v3}, and Figure~\ref{fig:milp} sum
   \end{tabular}
   \vspace{2pt}
   {\footnotesize $^\dagger$Phase-shifted solving on \texttt{v0.3} proved $\mathrm{OPT}_{\text{lin}}(3)=1.0$ at phases 0 and 1 ($M_0\!\to\!M_1\!\to\!M_2$, $M_1\!\to\!M_2\!\to\!M_0$), but \textbf{0.0} at phase 2 ($M_2\!\to\!M_0\!\to\!M_1$). \texttt{v0.4} has period~1, so $\mathrm{OPT}_{\text{lin}}(3)=1.0$ holds at every round.}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Exact 64-bit Z3 SMT + Matsui-cut differential comparison (\texttt{v0.4} vs.\ \texttt{v0.5 Mix2}, all $2^{256}$ keys), proving elimination of the $2^{-15}$ full-round bounce break.}
+  \label{tab:z3_v5}
+  \footnotesize\setlength{\tabcolsep}{5pt}
+  \begin{tabular}{@{}rrrrl@{}}
+    \toprule
+    $R$ & \textbf{\texttt{v0.4} Exact $\mathrm{OPT}_{\text{diff}}$} & \textbf{\texttt{v0.5} Proven LB} & \textbf{\texttt{v0.5} Sub-Add.\ LB} & \textbf{Key Note} \\
+    \midrule
+    1  & 0 (OPT) & 0 (OPT) & 0 & Single round \\
+    2  & 1 (OPT) & \textbf{3 (OPT)} & \textbf{3} & $\mathbf{3\times}$ steeper in 2 rounds \\
+    3  & 2 (OPT) & \textbf{$\ge 4$} & 3 & UNSAT at $w\le 3$ (12.53\,s) \\
+    4  & 3 (OPT) & \textbf{$\ge 6$} & 6 & $2\times \mathrm{OPT}_2$ \\
+    5  & 4 (OPT) & \textbf{$\ge 7$} & 7 & $\mathrm{OPT}_2 + \mathrm{LB}_3$ \\
+    6  & 5 (OPT) & --- & \textbf{$\ge 9$} & $3\times \mathrm{OPT}_2$ \\
+    16 & \textbf{15 (BREAK!)} & --- & \textbf{$\ge 24$} & $v0.4$ killer trail: $6\to 0$/200K \\
+    \bottomrule
+  \end{tabular}
 \end{table}
 
 \begin{remark}[Interpretation of loose sub-additive bounds vs.\ greedy trails]
@@ -680,24 +754,24 @@ We evaluate $1{,}000{,}000$ live keystream bits streamed directly from each comp
   \centering
   \caption{Exact NIST SP~800-22 $p$-values across \texttt{BDT-ARX-16} revisions ($1{,}000{,}000$ live bits each; threshold $p \ge 0.01$).}
   \label{tab:nist}
-  \footnotesize\setlength{\tabcolsep}{5pt}
-  \begin{tabular}{@{}lrrrc@{}}
+  \footnotesize\setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{@{}lrrrrc@{}}
     \toprule
-    \textbf{NIST SP 800-22 Test} & \textbf{\texttt{v0.2}*} & \textbf{\texttt{v0.3}} & \textbf{\texttt{v0.4}} & \textbf{Status} \\
+    \textbf{NIST SP 800-22 Test} & \textbf{\texttt{v0.2}*} & \textbf{\texttt{v0.3}} & \textbf{\texttt{v0.4}*} & \textbf{\texttt{v0.5}} & \textbf{Status} \\
     \midrule
-    1. Monobit Frequency              & 0.9299 & 0.8415 & 0.2412 & PASS \\
-    2. Block Frequency ($M=128$)      & 0.9979 & 0.1768 & 0.4202 & PASS \\
-    3. Runs                           & 0.8745 & 0.9586 & 0.7898 & PASS \\
-    4. Longest Run ($M=10{,}000$)     & 0.2026 & 0.7497 & 0.5525 & PASS \\
-    5. Cumulative Sums (Forward)      & 0.9718 & 0.9959 & 0.1963 & PASS \\
-    6. Cumulative Sums (Backward)     & 0.9938 & 0.9481 & 0.2361 & PASS \\
-    7. Approximate Entropy ($m=2$)    & 0.5566 & 0.8470 & 0.2153 & PASS \\
-    8a. Serial ($m=2$, $p_1$)         & 0.9841 & 0.9789 & 0.4854 & PASS \\
-    8b. Serial ($m=2$, $p_2$)         & 0.8760 & 0.9585 & 0.7887 & PASS \\
+    1. Monobit Frequency              & 0.9299 & 0.8415 & 0.2412 & 0.2510 & PASS \\
+    2. Block Frequency ($M=128$)      & 0.9979 & 0.1768 & 0.4202 & 0.3369 & PASS \\
+    3. Runs                           & 0.8745 & 0.9586 & 0.7898 & 0.1234 & PASS \\
+    4. Longest Run ($M=10{,}000$)     & 0.2026 & 0.7497 & 0.5525 & 0.3881 & PASS \\
+    5. Cumulative Sums (Forward)      & 0.9718 & 0.9959 & 0.1963 & 0.1167 & PASS \\
+    6. Cumulative Sums (Backward)     & 0.9938 & 0.9481 & 0.2361 & 0.2491 & PASS \\
+    7. Approximate Entropy ($m=2$)    & 0.5566 & 0.8470 & 0.2153 & 0.1430 & PASS \\
+    8a. Serial ($m=2$, $p_1$)         & 0.9841 & 0.9789 & 0.4854 & 0.1571 & PASS \\
+    8b. Serial ($m=2$, $p_2$)         & 0.8760 & 0.9585 & 0.7887 & 0.1226 & PASS \\
     \bottomrule
   \end{tabular}
   \vspace{2pt}
-  {\footnotesize *\texttt{v0.2} evaluated under a non-weak key. The remaining 7 tests of the full 15-test NIST battery (FFT, Templates, Rank, Maurer's Universal, Linear Complexity, Random Excursions) and TestU01~\cite{leuyer2007testu01} require larger ($>10^8$-bit) streams and remain future work.}
+  {\footnotesize *\texttt{v0.2} and \texttt{v0.4} are archived (weak-key / $2^{-15}$ bounce breaks). The remaining 7 tests of the full 15-test NIST battery and TestU01~\cite{leuyer2007testu01} require larger ($>10^8$-bit) streams and remain future work.}
 \end{table}
 
 % =============================================================================
@@ -751,7 +825,7 @@ Figure~\ref{fig:fpga_eval} and Tables~\ref{tab:yosys_full}--\ref{tab:ecp5_full} 
 
 \begin{table}[htbp]
   \centering
-  \caption{Complete Yosys~0.52 Xilinx 7-series post-synthesis progression (\texttt{ROUNDS=16}, CI run \texttt{51751375209}, 0 BRAMs/DSPs across all modules).}
+  \caption{Complete Yosys~0.52 Xilinx 7-series post-synthesis progression (\texttt{ROUNDS=16}, CI run \texttt{51777033779}, 0 BRAMs/DSPs across all modules). Note that \texttt{v0.5} adds the full \texttt{Mix2} cross-pair XOR layer with \textbf{zero extra LUTs}.}
   \label{tab:yosys_full}
   \footnotesize\setlength{\tabcolsep}{4pt}
   \begin{tabular}{@{}lrrrrrr@{}}
@@ -761,14 +835,15 @@ Figure~\ref{fig:fpga_eval} and Tables~\ref{tab:yosys_full}--\ref{tab:ecp5_full} 
     \texttt{bdt\_arx\_v2\_core} (weak keys)   & 5,452 & 1,031 & 82  & 750 / 221 & 1,284 & 9,854 \\
     \texttt{bdt\_arx\_v3\_core} (raw ports)   & 3,938 & 1,033 & 66  & 1,263 / 559 & 1,284 & 9,179 \\
     \texttt{bdt\_arx\_v3\_stream} (64b bus)   & 2,873 & 1,804 & 67  & 369 / 0   & 135   & 7,057 \\
-    \textbf{\texttt{bdt\_arx\_v4\_stream} (zero-mux)} & \textbf{2,060} & \textbf{1,802} & \textbf{131} & \textbf{0 / 0} & \textbf{135} & \textbf{5,934} \\
+    \texttt{bdt\_arx\_v4\_stream} ($2^{-15}$ break) & 2,060 & 1,802 & 131 & 0 / 0 & 135 & 5,934 \\
+    \textbf{\texttt{bdt\_arx\_v5\_stream} (Mix2)} & \textbf{2,060} & \textbf{1,802} & \textbf{131} & \textbf{0 / 0} & \textbf{135} & \textbf{5,934} \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 \begin{table}[htbp]
   \centering
-  \caption{Head-to-head KAT-verified Lattice ECP5-85F place-and-route (\texttt{nextpnr-ecp5}, \texttt{CABGA381}, speed 8, CI run \texttt{51751375209}; all cores use 0 \texttt{DP16KD} BRAMs and 0 \texttt{MULT18X18D} DSPs).}
+  \caption{Head-to-head KAT-verified Lattice ECP5-85F place-and-route (\texttt{nextpnr-ecp5}, \texttt{CABGA381}, speed 8, CI run \texttt{51777033779}; all cores use 0 \texttt{DP16KD} BRAMs and 0 \texttt{MULT18X18D} DSPs).}
   \label{tab:ecp5_full}
   \scriptsize\setlength{\tabcolsep}{2.2pt}
   \begin{tabular}{@{}lrrrrrrrr@{}}
@@ -777,13 +852,16 @@ Figure~\ref{fig:fpga_eval} and Tables~\ref{tab:yosys_full}--\ref{tab:ecp5_full} 
     \midrule
     \texttt{ref\_chacha20\_stream} & 64\,B / 21 & 3,227 & 1,546 & 135 & 58.59\,MHz & 7.56+9.51\,ns & 178.6 (1.43) & 55.3 \\
     \texttt{bdt\_arx\_v3\_stream}   & 64\,B / 17 & 4,930 & 1,804 & 135 & 89.33\,MHz & 3.62+7.58\,ns & 336.3 (2.69) & 68.2 \\
-    \textbf{\texttt{bdt\_arx\_v4\_stream}} & \textbf{64\,B / 17} & \textbf{2,891} & \textbf{1,802} & \textbf{135} & \textbf{96.37\,MHz} & \textbf{4.06+6.32\,ns} & \textbf{362.8 (2.90)} & \textbf{125.5} \\
+    \texttt{bdt\_arx\_v4\_stream}*  & 64\,B / 17 & 2,891 & 1,802 & 135 & 96.37\,MHz & 4.06+6.32\,ns & 362.8 (2.90) & 125.5 \\
+    \textbf{\texttt{bdt\_arx\_v5\_stream}} & \textbf{64\,B / 17} & \textbf{3,661} & \textbf{1,802} & \textbf{135} & \textbf{84.70\,MHz} & \textbf{11.81\,ns total} & \textbf{318.9 (2.55)} & \textbf{87.1} \\
     \texttt{ref\_ascon128\_stream} & 40\,B / 13 & 2,046 & 649   & 134 & 219.93\,MHz & 1.25+3.29\,ns & 676.7 (5.41) & 330.7 \\
     \bottomrule
   \end{tabular}
+  \vspace{2pt}
+  {\footnotesize *\texttt{v0.4} is archived due to Proposition~\ref{prop:bounce} ($2^{-15}$ 16-round bounce break). Flagship \texttt{v0.5} beats RFC~8439 \texttt{ChaCha20} by $\mathbf{1.45\times}$ $F_{\max}$, $\mathbf{1.79\times}$ core throughput, and $\mathbf{1.58\times}$ MB/s/kLUT.}
 \end{table}
 
-On the exact same FPGA, package, speed grade, and place-and-route flow, \textbf{\texttt{BDT-ARX-16 v0.4} beats RFC~8439-verified \texttt{ChaCha20} by 1.64$\times$ $F_{\max}$, 2.03$\times$ core throughput (362.8 vs.\ 178.6\,MB/s), $-10.4\%$ LUTs (2,891 vs.\ 3,227), and 2.27$\times$ throughput-per-kLUT (125.5 vs.\ 55.3\,MB/s/kLUT)}. Meanwhile, carry-free bitsliced \texttt{Ascon-128} decisively leads all modular-addition ARX designs on FPGA (219.93\,MHz, 676.7\,MB/s, 330.7\,MB/s/kLUT), reflecting the fundamental routing cost of 32-/64-bit carry chains relative to bitsliced 5-bit S-boxes.
+On the exact same FPGA, package, speed grade, and place-and-route flow, flagship \textbf{\texttt{BDT-ARX-16 v0.5} (\texttt{Mix2}) beats RFC~8439-verified \texttt{ChaCha20} by 1.45$\times$ $F_{\max}$ (84.70 vs.\ 58.59\,MHz), 1.79$\times$ core throughput (318.9 vs.\ 178.6\,MB/s), and 1.58$\times$ throughput-per-kLUT (87.1 vs.\ 55.3\,MB/s/kLUT)}, while fixing \texttt{v0.4}'s $2^{-15}$ bounce break (Proposition~\ref{prop:bounce}). Meanwhile, carry-free bitsliced \texttt{Ascon-128} decisively leads all modular-addition ARX designs on FPGA (219.93\,MHz, 676.7\,MB/s, 330.7\,MB/s/kLUT), reflecting the fundamental routing cost of 32-/64-bit carry chains relative to bitsliced 5-bit S-boxes.
 
 % =============================================================================
 \section{Open Cryptanalysis Challenge and Future Work}
@@ -802,7 +880,7 @@ We explicitly invite external cryptanalysts to investigate the following open pr
 \section{Conclusion}
 \label{sec:conclusion}
 
-We have presented \textbf{BDT-ARX} (\texttt{v0.4}), a constant-time, lookup-table-free 512-bit ARX block cipher driven by a single fixed Hamiltonian 8-cycle vertex permutation of a $2\times 2\times 2$ cube and XOR-keyed 2-operand 64-bit additions. Through four transparent audit--redesign cycles---catching a probability-1, full-round weak-key break on $2^{240}$ keys in \texttt{v0.2}, eliminating it in \texttt{v0.3}, closing \texttt{v0.3}'s 3-round phase-2 linear hole and removing all permutation muxes in \texttt{v0.4}---\texttt{BDT-ARX-16} reaches \textbf{1,278.57\,MB/s} 4-way reg (\textbf{2.52$\times$} scalar \texttt{ChaCha20}) and \textbf{585.74\,MB/s} 1\,MiB CTR in portable Rust, drops to \textbf{2,060 Xilinx 7-series LUTs} with \textbf{0 \texttt{MUXF7/F8}} and \textbf{0 BRAMs/DSPs}, passes 16-key empirical attacks at $R\in\{16,20\}$ and 27/27 NIST SP~800-22 $p$-values across revisions, passes bit-exact \texttt{iverilog} verification in CI, and defeats RFC~8439-verified \texttt{ChaCha20} head-to-head on Lattice ECP5-85F (\textbf{96.37 vs.\ 58.59\,MHz}, \textbf{362.8 vs.\ 178.6\,MB/s}, \textbf{2.27$\times$ MB/s/kLUT}). Completing tight $R=8\text{--}16$ formal hull bounds and third-party cryptanalysis remain the essential gates before considering \texttt{BDT-ARX} for practical deployment.
+We have presented \textbf{BDT-ARX} (\texttt{v0.5}, \texttt{Mix2}), a constant-time, lookup-table-free 512-bit ARX block cipher combining four parallel 2-operand XOR-keyed 64-bit ARX half-rounds, a 2-stage invertible 2-tap cross-pair XOR diffusion layer, and a single fixed Hamiltonian 8-cycle vertex permutation $\pi_5$ of a $2\times 2\times 2$ cube. Through five transparent adversarial audit--redesign cycles---catching and eliminating \emph{both} a probability-1, full-round weak-key break on $2^{240}$ keys in \texttt{v0.2} (Proposition~\ref{prop:weakkey}) and a probability-$2^{-15}$ full 16-round $(w_3 \leftrightarrow w_7)$ bounce differential break across all $2^{256}$ keys in \texttt{v0.4} (Proposition~\ref{prop:bounce})---\texttt{BDT-ARX-16 v0.5} triples $\mathrm{OPT}_{\text{diff}}(2)$ from $1$ to $\mathbf{3}$ (sub-additive $\ge 24$ at $R=16$), drops the \texttt{v0.4} killer trail from $6/200\text{K}$ to $\mathbf{0/200\text{K}}$, drives \emph{all six} 16-key empirical attacks to the random noise floor by $\mathbf{R=6}$, passes 9/9 NIST SP~800-22 $p$-values on $10^6$ live bits, requires \textbf{zero extra Xilinx 7-series LUTs} (\textbf{2,060 LUTs}, \textbf{131 \texttt{CARRY4}}, \textbf{0 \texttt{MUXF7/F8}}, \textbf{0 BRAMs/DSPs}), passes bit-exact \texttt{iverilog} KAT verification in CI run \texttt{51777033779}, and beats RFC~8439-verified \texttt{ChaCha20} head-to-head on Lattice ECP5-85F (\textbf{84.70 vs.\ 58.59\,MHz} [$1.45\times$], \textbf{318.9 vs.\ 178.6\,MB/s} [$1.79\times$], \textbf{87.1 vs.\ 55.3\,MB/s/kLUT} [$1.58\times$]). Completing tight multi-core $R=6\text{--}16$ differential/linear hull bounds, full NIST/TestU01 batteries, and third-party cryptanalysis remain the essential gates before considering \texttt{BDT-ARX} for production deployment.
 
 % =============================================================================
 \appendix
@@ -823,6 +901,15 @@ All vectors below are verified bit-for-bit across independent Rust and Python im
   \begin{tabular}{@{}lp{0.77\textwidth}@{}}
     \toprule
     \textbf{Cipher / Case} & \textbf{Output Words $w_0, \dots, w_7$ (hex)} \\
+    \midrule
+    \texttt{v0.5 KAT-0} $R=16$ & \texttt{4613bc4a77b4d8c9 b501235938d637f1 53f2d6f050e743dd 2acc141032f2b7eb}\\
+                               & \texttt{d6e898e691e570e0 e3101ab75e65ec90 67a12bad751d7d4d 62c018505df29c9f}\\
+    \texttt{v0.5 KAT-0} $R=20$ & \texttt{82c0983a876622a2 c738a9ece4ac257e c1f4540874593d9f 37f387d0a39b9af5}\\
+                               & \texttt{d12740889fd08685 241552a6e80af092 d4768225491a8338 d20967bd2a169df8}\\
+    \texttt{v0.5 KAT-1} $R=16$ & \texttt{ec7aea460fc4a9b8 b6e1e50f841b6962 4e548b42a5e69811 0c0a54f88810c5ec}\\
+                               & \texttt{09dbbb22d5279553 638b169d75a246ab 667fba8e01eab3ab 00026d79998bf3a8}\\
+    \texttt{v0.5 KAT-1} $R=20$ & \texttt{43fdba68b1a7a4fa cb34d0fb67841491 a222403a3bc46433 31f974aafb796045}\\
+                               & \texttt{f63a47202d33ae35 86e928f2760a23b9 ed2f352a7484c968 39ac2026afcd5c66}\\
     \midrule
     \texttt{v0.4 KAT-0} $R=16$ & \texttt{c4cfa3ace1e3fd58 fe9143bb49e7af0f f4f61a54f38105b0 c785d02ecbe2f7b4}\\
                                & \texttt{543829e8764d98b0 b704d3e4f1ba1878 211fcb1a29e2251d b9caaa9415e0fbe8}\\
@@ -914,17 +1001,17 @@ Table~\ref{tab:xilinx_detail} records the complete Yosys~0.52 Xilinx 7-series ce
 
 \begin{table}[htbp]
   \centering
-  \caption{Verbatim Xilinx 7-series primitive breakdown of \texttt{bdt\_arx\_v4\_stream} (\texttt{Yosys~0.52}).}
+  \caption{Verbatim Xilinx 7-series primitive breakdown of \texttt{bdt\_arx\_v5\_stream} (\texttt{Yosys~0.52}, CI run \texttt{51777033779}). Notice identical total LUTs (\textbf{2,060}) to \texttt{v0.4} --- Yosys absorbs the entire \texttt{Mix2} cross-pair XOR layer into unused 6-input LUT slots.}
   \label{tab:xilinx_detail}
   \footnotesize
   \begin{tabular}{@{}lrlr@{}}
     \toprule
     \textbf{Primitive} & \textbf{Count} & \textbf{Primitive} & \textbf{Count} \\
     \midrule
-    \texttt{LUT2} & 1,027 & \texttt{FDCE} (Flip-Flops) & 1,802 \\
-    \texttt{LUT3} & 64    & \texttt{INV} & 1,804 \\
-    \texttt{LUT5} & 69    & \texttt{CARRY4} & 131 \\
-    \texttt{LUT6} & 900   & \texttt{MUXF7 / MUXF8} & \textbf{0 / 0} \\
+    \texttt{LUT2} & 259   & \texttt{LUT6} & 644 \\
+    \texttt{LUT3} & 576   & \texttt{FDCE} (Flip-Flops) & 1,802 \\
+    \texttt{LUT4} & 256   & \texttt{CARRY4} & 131 \\
+    \texttt{LUT5} & 325   & \texttt{MUXF7 / MUXF8} & \textbf{0 / 0} \\
     \texttt{IBUF / OBUF / BUFG} & 70 / 65 / 1 & Memories / BRAM bits & \textbf{0 / 0} \\
     \midrule
     Total LUTs (\texttt{LUT1--6}) & \textbf{2,060} & Total cells (incl.\ \texttt{\$scopeinfo}) & \textbf{5,934} \\

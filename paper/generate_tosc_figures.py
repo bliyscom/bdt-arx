@@ -156,10 +156,10 @@ def make_fig2_round_datapath() -> None:
 
     # Fixed permutation block (pure wiring)
     box(7.65, 0.30, 2.30, 3.40,
-        "Fixed Permutation pi\n\n(0->5->2->7->4->1->6->3->0)\n\n"
-        "ZERO logic gates\nZERO multiplexers\n(pure copper wires)\n\n"
-        "6/8 edges cross halves\n8/8 edges flip parity",
-        fc="#eef2ff", ec=BLUE, fs=7.5, bold=True)
+        "2-Stage Cross-Pair XOR\n(Stage A: even->odd, 11/23)\n(Stage B: odd->even, 17/37)\n0 adders, 0 carry chains\n\n"
+        "Fixed Permutation pi_5\n(0->5->2->7->4->1->6->3->0)\n"
+        "0 MUXF7 / 0 MUXF8\n6/8 cross halves; 8/8 flip",
+        fc="#eef2ff", ec=BLUE, fs=7.0, bold=True)
 
     # Output + Feedforward note
     box(10.38, 1.15, 1.42, 1.70,
@@ -176,7 +176,7 @@ def make_fig3_fpga_streaming() -> None:
     ax.set_xlim(0, 12.2)
     ax.set_ylim(0, 3.9)
     ax.axis("off")
-    ax.set_title("Hardware Microarchitecture of bdt_arx_v4_stream (64-Bit Bus, 135 I/O Pins, 0 BRAMs / 0 DSPs)",
+    ax.set_title("Hardware Microarchitecture of bdt_arx_v5_stream (64-Bit Bus, 135 I/O Pins, 0 BRAMs / 0 DSPs)",
                  fontsize=10.0, fontweight="bold", pad=6)
 
     def box(x, y, w, h, txt, fc=LIGHT_GRAY, ec=SLATE, fs=7.5, bold=False):
@@ -198,7 +198,7 @@ def make_fig3_fpga_streaming() -> None:
     box(1.9, 0.30, 2.0, 0.65, "FSM + rcnt[4:0]\n17 cyc (R=16)", fc=LIGHT_GRAY, ec=SLATE, fs=7.2, bold=True)
 
     box(4.6, 1.25, 1.6, 1.55, "state[511:0]\nRegister\n(512 FDCE)", fc=LIGHT_TEAL, ec=TEAL, fs=7.5, bold=True)
-    box(6.8, 1.25, 2.1, 1.55, "bdt_arx_v4_round\n4x 2-op add\n8x rot + fixed pi\n0 MUXF7 / 0 MUXF8", fc=LIGHT_BLUE, ec=BLUE, fs=7.3, bold=True)
+    box(6.8, 1.25, 2.1, 1.55, "bdt_arx_v5_round\n4x 2-op add + rot\nMix2 XOR + fixed pi_5\n0 MUXF7 / 0 MUXF8", fc=LIGHT_BLUE, ec=BLUE, fs=7.1, bold=True)
     box(4.6, 3.05, 4.3, 0.55, "NUMS RC[0..19] Constant Table (20 x 64-bit, combinational)", fc=LIGHT_GRAY, ec=SLATE, fs=7.2, bold=True)
     box(9.5, 1.25, 1.65, 1.55, "out_reg[511:0]\n8:1 64-bit Mux\n8 cyc shift-out", fc=LIGHT_TEAL, ec=TEAL, fs=7.3, bold=True)
 
@@ -225,15 +225,15 @@ def make_fig3_fpga_streaming() -> None:
 
 def make_fig4_software_bench() -> None:
     labels = [
-        "AES-256\n(CT reg)", "ChaCha20\n(CTR 1MiB)", "BDT-20 v0.4\n(CTR 1MiB)",
-        "ChaCha20\n(reg)", "BDT-16 v0.4\n(CTR 1MiB)", "BDT-20 v0.4\n(scalar)",
-        "BDT-16 v0.4\n(scalar)", "BDT-20 v0.4\n(4-way)", "BDT-16 v0.4\n(4-way)", "ChaCha8\n(reg)",
+        "AES-256\n(CT reg)", "ChaCha20\n(CTR 1MiB)", "BDT-20 v0.5\n(CTR 1MiB)",
+        "BDT-20 v0.5\n(4-way)", "BDT-16 v0.5\n(CTR 1MiB)", "BDT-16 v0.5\n(scalar)",
+        "BDT-16 v0.5\n(4-way)", "ChaCha20\n(reg)", "BDT-16 v0.4*\n(4-way)", "ChaCha8\n(reg)",
     ]
-    meds = np.array([0.81, 386.36, 474.80, 507.36, 585.74, 777.34, 961.57, 1049.88, 1278.57, 1368.42])
-    mins = np.array([0.78, 380.43, 408.59, 475.52, 530.42, 696.49, 889.19, 963.58, 1244.41, 1217.59])
-    maxs = np.array([0.82, 395.53, 561.06, 549.60, 633.87, 811.57, 1017.68, 1096.20, 1385.85, 1380.37])
+    meds = np.array([0.81, 585.40, 423.15, 468.76, 511.18, 547.91, 575.61, 593.76, 1278.57, 1845.63])
+    mins = np.array([0.78, 439.23, 294.94, 384.34, 437.82, 469.00, 558.20, 562.93, 1244.41, 1730.03])
+    maxs = np.array([0.82, 590.31, 424.32, 480.57, 513.66, 559.69, 600.32, 610.35, 1385.85, 1869.32])
     yerr = np.vstack([meds - mins, maxs - meds])
-    colors = ["#94a3b8", "#cbd5e1", TEAL, "#94a3b8", TEAL, "#457b9d", "#457b9d", BLUE, BLUE, "#94a3b8"]
+    colors = ["#94a3b8", "#cbd5e1", TEAL, BLUE, TEAL, "#457b9d", BLUE, "#94a3b8", "#fca5a5", "#94a3b8"]
 
     fig, ax = plt.subplots(figsize=(9.8, 3.8))
     x = np.arange(len(labels))
@@ -257,9 +257,9 @@ def make_fig4_software_bench() -> None:
 def make_fig5_attack_comparison() -> None:
     fig, axes = plt.subplots(1, 3, figsize=(10.2, 3.4), sharey=True)
     panels = [
-        ("v0.2 (non-weak key*)", [8,12,16,20], [0.5000,0.2064,0.0067,0.0049], [0.0093,0.0073,0.0066,0.0067], [0.0148,0.0166,0.0149,0.0143], None),
         ("v0.3 (zero weak keys)", [4,6,8,12,16], [0.5000,0.5000,0.5000,0.0591,0.0028], [0.5000,0.5000,0.5000,0.0255,0.0041], [0.5000,0.5000,0.5000,0.0085,0.0039], [0.1498,0.0042,0.0040,0.0041,0.0035]),
-        ("v0.4 (zero-mux H8)", [4,6,8,12,16,20], [0.5000,0.5000,0.4886,0.0268,0.0024,0.0029], [0.5000,0.5000,0.4833,0.0140,0.0033,0.0041], [0.5000,0.5000,0.4058,0.0054,0.0038,0.0037], [0.0124,0.0043,0.0037,0.0042,0.0041,0.0046]),
+        ("v0.4 (2^-15 bounce break)", [4,6,8,12,16,20], [0.5000,0.5000,0.4886,0.0268,0.0024,0.0029], [0.5000,0.5000,0.4833,0.0140,0.0033,0.0041], [0.5000,0.5000,0.4058,0.0054,0.0038,0.0037], [0.0124,0.0043,0.0037,0.0042,0.0041,0.0046]),
+        ("v0.5 Mix2 (noise at R=6!)", [4,6,8,12,16,20], [0.0028,0.0027,0.0026,0.0026,0.0026,0.0032], [0.4770,0.0043,0.0043,0.0041,0.0038,0.0036], [0.0048,0.0039,0.0038,0.0039,0.0048,0.0037], [0.0036,0.0038,0.0039,0.0038,0.0035,0.0041]),
     ]
     for ax, (title, rs, diff, rk_c, rk_m, rot) in zip(axes, panels):
         ax.plot(rs, diff, "-o", lw=1.8, color=BLUE, label="MK-Diff (e0)")
@@ -285,35 +285,33 @@ def make_fig6_milp_bounds() -> None:
     fig, axes = plt.subplots(1, 2, figsize=(9.8, 3.5))
     # Panel A: Proven exact OPT & Sub-Additive Lower Bounds (ALL 2^256 keys!)
     rs = np.array([1, 2, 3, 4, 6, 8, 12, 16, 20])
-    lb_diff_v4 = np.array([0, 1, 1, 2, 3, 4, 6, 8, 10])
+    lb_diff_v5 = np.array([0, 3, 4, 6, 9, 12, 18, 24, 30])
+    lb_diff_v4 = np.array([0, 1, 2, 3, 5, 7, 11, 15, 19])
     lb_lin_v4  = np.array([0, 0, 1, 1, 2, 2, 4, 5, 6])
-    lb_lin_v3  = np.array([0, 0, 0, 1, 2, 2, 4, 5, 6])  # phase-2 3r hole=0
 
-    axes[0].step(rs, lb_diff_v4, where="post", lw=2.0, color=BLUE, label="v0.4 Diff LB (floor R/2)")
-    axes[0].step(rs, lb_lin_v4, where="post", lw=2.0, color=TEAL, label="v0.4 Lin LB (floor R/3, OPT(3)=1)")
-    axes[0].axhline(0, color=RED, ls=":", lw=1.3, label="v0.2 Weak-key Diff = 0 (all R!)")
+    axes[0].step(rs, lb_diff_v5, where="post", lw=2.2, color=BLUE, label="v0.5 Diff LB (3*floor(R/2), >=24@16)")
+    axes[0].plot(rs, lb_diff_v4, "--o", lw=1.6, color=RED, markersize=4, label="v0.4 Exact OPT_diff (R-1, 15@16 BREAK!)")
+    axes[0].step(rs, lb_lin_v4, where="post", lw=1.7, color=TEAL, label="v0.4 Lin LB (floor R/3, OPT(3)=1)")
+    axes[0].axhline(0, color="#64748b", ls=":", lw=1.2, label="v0.2 Weak-key Diff = 0 (all R)")
     axes[0].set_xlabel("Rounds (R)")
-    axes[0].set_ylabel("Provable Lower Bound (bits)")
-    axes[0].set_title("(A) Proven Uniform Sub-Additive Lower Bounds")
+    axes[0].set_ylabel("Trail Weight (bits)")
+    axes[0].set_title("(A) Proven Bounds: v0.5 vs. Broken v0.4 & v0.2")
     axes[0].grid(axis="y", ls=":", alpha=0.5)
-    axes[0].legend(fontsize=7.1, loc="upper left", frameon=True)
+    axes[0].legend(fontsize=6.8, loc="upper left", frameon=True)
 
-    # Panel B: Feasible low-round Upper Bounds discovered by HiGHS MILP (64-bit)
-    r_d = [1, 2, 3, 4, 6]
-    ub_v3_d = [0, 1, 2, 4, 7]
-    ub_v4_d = [0, 1, 3, 3, 5]
-    r_l = [1, 2, 3, 4]
-    ub_v3_l = [0, 0, 1, 2]
-    ub_v4_l = [0, 0, 1, 3]
+    # Panel B: Exact Z3 SMT Prover (v0.4 vs v0.5) through R=6
+    r_v4 = [1, 2, 3, 4, 5, 6]
+    opt_v4 = [0, 1, 2, 3, 4, 5]
+    r_v5 = [1, 2, 3, 4, 5]
+    lb_v5 = [0, 3, 4, 6, 7]
 
-    axes[1].plot(r_d, ub_v3_d, "-o", lw=1.8, color="#64748b", label="v0.3 Diff UB (64b MILP)")
-    axes[1].plot(r_d, ub_v4_d, "-s", lw=1.8, color=BLUE, label="v0.4 Diff UB (64b MILP)")
-    axes[1].plot(r_l, ub_v3_l, "--o", lw=1.6, color=ORANGE, label="v0.3 Lin UB (ph.2 3r = 0)")
-    axes[1].plot(r_l, ub_v4_l, "--s", lw=1.8, color=TEAL, label="v0.4 Lin UB (uniform)")
+    axes[1].plot(r_v4, opt_v4, "--s", lw=1.8, color=RED, label="v0.4 Exact Z3 OPT_diff (w3->w7 bounce)")
+    axes[1].plot(r_v5, lb_v5, "-o", lw=2.1, color=BLUE, label="v0.5 Proven Z3 LB (OPT(2)=3)")
+    axes[1].plot([1, 2], [0, 2], ":^", lw=1.7, color=TEAL, label="v0.5 HiGHS Lin UB (R=2: 2 vs 0)")
     axes[1].set_xticks([1, 2, 3, 4, 5, 6])
     axes[1].set_xlabel("Rounds (R)")
-    axes[1].set_ylabel("Best Trail Weight (UB)")
-    axes[1].set_title("(B) Low-Round 64-Bit HiGHS MILP Trails")
+    axes[1].set_ylabel("Differential / Linear Weight")
+    axes[1].set_title("(B) Exact 64-Bit Z3 SMT Growth (R=1..6)")
     axes[1].grid(axis="y", ls=":", alpha=0.5)
     axes[1].legend(fontsize=7.0, loc="upper left", frameon=True)
 
@@ -324,16 +322,16 @@ def make_fig6_milp_bounds() -> None:
 def make_fig7_nist_suite() -> None:
     tests = ["Monobit", "Block Freq\n(M=128)", "Runs", "Longest Run\n(M=10000)", "CumSum\n(Fwd)",
              "CumSum\n(Bwd)", "Approx\nEntropy", "Serial\n(p1)", "Serial\n(p2)"]
-    p_v2 = [0.9299, 0.9979, 0.8745, 0.2026, 0.9718, 0.9938, 0.5566, 0.9841, 0.8760]
     p_v3 = [0.8415, 0.1768, 0.9586, 0.7497, 0.9959, 0.9481, 0.8470, 0.9789, 0.9585]
     p_v4 = [0.2412, 0.4202, 0.7898, 0.5525, 0.1963, 0.2361, 0.2153, 0.4854, 0.7887]
+    p_v5 = [0.2510, 0.3369, 0.1234, 0.3881, 0.1167, 0.2491, 0.1430, 0.1571, 0.1226]
 
     fig, ax = plt.subplots(figsize=(9.8, 3.3))
     x = np.arange(len(tests))
     w = 0.26
-    ax.bar(x - w, p_v2, width=w, color="#b07d62", edgecolor="black", lw=0.45, label="v0.2 (non-weak key)")
-    ax.bar(x,     p_v3, width=w, color="#457b9d", edgecolor="black", lw=0.45, label="v0.3 (zero weak keys)")
-    ax.bar(x + w, p_v4, width=w, color=TEAL,      edgecolor="black", lw=0.45, label="v0.4 (zero-mux H8)")
+    ax.bar(x - w, p_v3, width=w, color="#94a3b8", edgecolor="black", lw=0.45, label="v0.3 (zero weak keys)")
+    ax.bar(x,     p_v4, width=w, color="#457b9d", edgecolor="black", lw=0.45, label="v0.4 (2^-15 break)")
+    ax.bar(x + w, p_v5, width=w, color=TEAL,      edgecolor="black", lw=0.45, label="v0.5 Mix2 (flagship)")
     ax.axhline(0.01, color=RED, ls="--", lw=1.3, label="Pass threshold (p = 0.01)")
     ax.set_xticks(x)
     ax.set_xticklabels(tests, fontsize=7.8)
@@ -348,16 +346,16 @@ def make_fig7_nist_suite() -> None:
 
 def make_fig8_fpga_headtohead() -> None:
     fig, axes = plt.subplots(1, 2, figsize=(9.8, 3.6))
-    # Panel A: Xilinx 7-series LUT & MUXF7+F8 collapse v0.2 -> v0.3 -> v0.4
-    vers = ["v0.2 core\n(1,284 pins)", "v0.3 stream\n(135 pins)", "v0.4 stream\n(135 pins)"]
-    luts = [5452, 2873, 2060]
-    muxs = [750 + 221, 369, 0]
+    # Panel A: Xilinx 7-series LUT & MUXF7+F8 collapse v0.2 -> v0.3 -> v0.4 -> v0.5
+    vers = ["v0.2 core\n(1,284 pins)", "v0.3 stream\n(135 pins)", "v0.4 stream\n(135 pins)", "v0.5 stream\n(+Mix2, 0 extra)"]
+    luts = [5452, 2873, 2060, 2060]
+    muxs = [750 + 221, 369, 0, 0]
     x = np.arange(len(vers))
     w = 0.34
     b1 = axes[0].bar(x - w/2, luts, width=w, color=BLUE, edgecolor="black", lw=0.6, label="Total LUTs (LUT1-6)")
     b2 = axes[0].bar(x + w/2, muxs, width=w, color=TEAL, edgecolor="black", lw=0.6, label="Wide Muxes (MUXF7+F8)")
     axes[0].set_xticks(x)
-    axes[0].set_xticklabels(vers, fontsize=8.0)
+    axes[0].set_xticklabels(vers, fontsize=7.1)
     axes[0].set_ylabel("Xilinx 7-Series Primitives")
     axes[0].set_ylim(0, 6400)
     axes[0].set_title("(A) Yosys 0.52 Xilinx 7-Series Area Collapse")
@@ -365,12 +363,12 @@ def make_fig8_fpga_headtohead() -> None:
     axes[0].legend(fontsize=7.3, loc="upper right", frameon=True)
     for bar in list(b1) + list(b2):
         h = bar.get_height()
-        axes[0].text(bar.get_x() + bar.get_width()/2, h + 110, f"{int(h):,}", ha="center", va="bottom", fontsize=7.5)
+        axes[0].text(bar.get_x() + bar.get_width()/2, h + 110, f"{int(h):,}", ha="center", va="bottom", fontsize=7.2)
 
-    # Panel B: KAT-verified Lattice ECP5-85F head-to-head (CI 51751375209)
-    cores = ["ChaCha20\n(RFC 8439)", "BDT-16 v0.3\n(3:1 mux)", "BDT-16 v0.4\n(zero-mux)", "Ascon-128\n(p^12)"]
-    mbps = [178.6, 336.3, 362.8, 676.7]
-    eff  = [55.3, 68.2, 125.5, 330.7]
+    # Panel B: KAT-verified Lattice ECP5-85F head-to-head (CI 51777033779)
+    cores = ["ChaCha20\n(RFC 8439)", "BDT-16 v0.5\n(Mix2, 0 mux)", "BDT-16 v0.4*\n(2^-15 break)", "Ascon-128\n(p^12)"]
+    mbps = [178.6, 318.9, 362.8, 676.7]
+    eff  = [55.3, 87.1, 125.5, 330.7]
     x2 = np.arange(len(cores))
     b3 = axes[1].bar(x2 - w/2, mbps, width=w, color=BLUE, edgecolor="black", lw=0.6, label="Core Throughput (MB/s)")
     b4 = axes[1].bar(x2 + w/2, eff,  width=w, color=ORANGE, edgecolor="black", lw=0.6, label="Efficiency (MB/s/kLUT)")
