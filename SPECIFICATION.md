@@ -154,11 +154,14 @@ Global **Z3 SMT** minimum-weight search over **all** non-zero input differences 
 
 This exposes a classic MSB carry-free propagation weakness at low round counts (weight `0` through modular addition when unbranched), justifying `R = 16/20` in `v0.2` and motivating multi-twist or inter-pair diffusion in any future `v0.3`.
 
-### 4.8 Extended NIST SP 800-22 Suite on `1,000,000` Live `BDT-ARX-16 v0.2` Bits
-All **9/9** implemented tests pass (`p >= 0.01`): Monobit (`0.9299`), Block Frequency (`0.9979`), Runs (`0.8745`), Longest Run of Ones (`0.2026`), Cumulative Sums Forward (`0.9718`) & Backward (`0.9938`), Approximate Entropy (`0.5566`), and Serial `p1` (`0.9841`) / `p2` (`0.8760`).
+### 4.8 NIST SP 800-22 Subset on `1,000,000` Live `BDT-ARX-16 v0.2` Bits
+All **8 tests / 9 `p`-values** pass (`p >= 0.01`): Monobit (`0.9299`), Block Frequency (`0.9979`), Runs (`0.8745`), Longest Run of Ones (`0.2026`), Cumulative Sums Forward (`0.9718`) & Backward (`0.9938`), Approximate Entropy (`0.5566`), and Serial `p1` (`0.9841`) / `p2` (`0.8760`).
 
-### 4.9 Verified Yosys 0.52 Xilinx 7-Series Synthesis (`hw/bdt_arx_v2.v`)
-Synthesized in GitHub Actions CI (run `51742818019`, `CHECK`: 0 problems): `bdt_arx_v2_core` (`ROUNDS=16`, 512-bit state, 256-bit key) uses **`4,586` estimated LCs**, **`5,264` LUTs** (`LUT6=2,159`, `LUT5=924`, `LUT4=856`, `LUT3=647`, `LUT2=669`, `LUT1=9`), **`1,031` `FDCE` flip-flops**, **`82` `CARRY4`**, `528 MUXF7`, `179 MUXF8`, `1,032 INV`, `771 IBUF`, `513 OBUF`, `1 BUFG`, and **`0` memories / BRAM bits** (`9,402` total cells).
+### 4.9 Known Full-Round Weak-Key Break (`BDT-ARX v0.2`, Found by 64-bit Z3)
+For all **`2^240` keys** satisfying `K_i == 0 (mod 16)` for `i = 0..3`, `(rk0 ^ rc) mod 16 = 0` for every round `r`, permanently fixing `FACE_CYCLES[0] = [0,1,3,2]` and decoupling `{w0..w3}` from `{w4..w7}` with **probability 1 for all `R`** (verified `1,000/1,000` at `R=20` for `K_zero`, `200/200` on random upper-60-bit weak keys, plus `1,000/1,000` for the `R=4` trail `dw1 = 2^63`).
+
+### 4.10 Verified Yosys 0.52 Xilinx 7-Series Synthesis (`hw/bdt_arx_v2.v`, Fixed `RC[16..19]`)
+Synthesized in GitHub Actions CI (run `51744571102`, `CHECK`: 0 problems): `bdt_arx_v2_core` (`ROUNDS=16`, latency `R+1 = 17` cycles, 512-bit state, 256-bit key) uses **`4,529` estimated LCs**, **`5,452` LUTs** (`LUT6=2,212`, `LUT5=903`, `LUT4=631`, `LUT3=783`, `LUT2=749`, `LUT1=174`), **`1,031` `FDCE` flip-flops**, **`82` `CARRY4`**, `750 MUXF7`, `221 MUXF8`, `1,032 INV`, `771 IBUF`, `513 OBUF`, `1 BUFG`, and **`0` memories / BRAM bits** (`9,854` total cells).
 
 ---
 

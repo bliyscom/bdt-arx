@@ -59,21 +59,21 @@ This paper introduces and \emph{adversarially audits} \textbf{BDT-ARX v0.2}, a 5
   \item \textbf{Bug-fixed Verilog-2001 core and Yosys synthesis:} Automated Xilinx 7-series synthesis of \texttt{bdt\_arx\_v2\_core} (with missing round constants \texttt{RC[16..19]} fixed and exact $R+1$ cycle latency documented) via Yosys~0.52~\cite{wolf2013yosys}.
 \end{enumerate}
 
-\section{Specification of \texttt{BDT-ARX v0.2}}
+\section{Specification of \texorpdfstring{\texttt{BDT-ARX v0.2}}{BDT-ARX v0.2}}
 \label{sec:spec}
 Let the 512-bit block state be eight 64-bit unsigned words $w=(w_0,\dots,w_7)\in(\mathbb{Z}_{2^{64}})^8$ representing the eight corner vertices of a $2\times 2\times 2$ cube, and let the 256-bit key be $K=(K_0,K_1,K_2,K_3)\in(\mathbb{Z}_{2^{64}})^4$. Define 16 exact 4-cycle permutations $\mathcal{C}=\{\texttt{FACE\_CYCLES}[0..15]\}$:
 \begin{align*}
-  \mathcal{C}_{0..3} &= \{[0,1,3,2],[2,3,1,0],[4,5,7,6],[6,7,5,4]\}, &
+  \mathcal{C}_{0..3} &= \{[0,1,3,2],[2,3,1,0],[4,5,7,6],[6,7,5,4]\}, \\
   \mathcal{C}_{4..7} &= \{[0,1,5,4],[4,5,1,0],[2,3,7,6],[6,7,3,2]\}, \\
-  \mathcal{C}_{8..11} &= \{[0,2,6,4],[4,6,2,0],[1,3,7,5],[5,7,3,1]\}, &
+  \mathcal{C}_{8..11} &= \{[0,2,6,4],[4,6,2,0],[1,3,7,5],[5,7,3,1]\}, \\
   \mathcal{C}_{12..15} &= \{[0,3,5,6],[6,5,3,0],[1,2,4,7],[7,4,2,1]\}.
 \end{align*}
 Indices $0$--$11$ are the 12 directed $\pm 90^\circ$ face rotations; indices $12$--$15$ are four diagonal double-twists. Each permutation acts in place as $(w_{c_0}, w_{c_1}, w_{c_2}, w_{c_3}) \leftarrow (w_{c_3}, w_{c_0}, w_{c_1}, w_{c_2})$.
 
 \paragraph{Round-key schedule.}
-Using 20 public Nothing-Up-My-Sleeve (NUMS) 64-bit constants $\mathrm{RC}_0,\dots,\mathrm{RC}_{19}$ (leading fractional bits of $\sqrt{p_i}$, SHA-256 convention, starting at $\mathrm{RC}_0=\texttt{0x6A09E667F3BCC908}$):
+Using 20 public Nothing-Up-My-Sleeve (NUMS) 64-bit constants $\mathrm{RC}_0,\dots,\mathrm{RC}_{19}$ (leading fractional bits of $\sqrt{p_i}$, SHA-256 convention, starting at $\mathrm{RC}_0$ = \texttt{0x6A09E667F3BCC908}):
 \begin{equation*}
-  rk_{r,p} = K_{(r+p)\bmod 4} \boxplus (\mathrm{RC}_{r \bmod 20} \lll \sigma_p), \qquad (\sigma_0,\sigma_1,\sigma_2,\sigma_3)=(0,17,31,47),
+  rk_{r,p} = K_{(r+p)\bmod 4} \boxplus (\mathrm{RC}_{r \bmod 20} \lll \sigma_p), \quad (\sigma_0,\ldots,\sigma_3)=(0,17,31,47),
 \end{equation*}
 where $\boxplus$ denotes addition mod $2^{64}$ and $\lll$ denotes left circular rotation.
 
@@ -93,13 +93,13 @@ For decryption, invert the rounds in reverse order $r=R-1,\dots,0$ using the inv
   \centering
   \caption{Structural operations-per-byte comparison between \texttt{BDT-ARX v0.2} and established symmetric ARX / permutation primitives (state ops only, excluding key/constant setup).}
   \label{tab:ops}
-  \footnotesize\setlength{\tabcolsep}{4pt}
+  \footnotesize\setlength{\tabcolsep}{3.5pt}
   \begin{tabular}{@{}lrrrcl@{}}
     \toprule
     \textbf{Primitive} & \textbf{State} & \textbf{Key} & \textbf{Word} & \textbf{Rounds} & \textbf{ARX Ops / Byte (approx.)} \\
     \midrule
-    \texttt{BDT-ARX-16 v0.2} & 64\,B & 256\,b & 64\,b & 16 & 2.0 adds, 1.0 XOR, 1.0 rot + 16 4-cyc \\
-    \texttt{BDT-ARX-20 v0.2} & 64\,B & 256\,b & 64\,b & 20 & 2.5 adds, 1.25 XOR, 1.25 rot + 20 4-cyc \\
+    \texttt{BDT-ARX-16 v0.2} & 64\,B & 256\,b & 64\,b & 16 & 2.0 adds, 1.0 XOR, 1.0 rot (64b) + 16 4-cyc \\
+    \texttt{BDT-ARX-20 v0.2} & 64\,B & 256\,b & 64\,b & 20 & 2.5 adds, 1.25 XOR, 1.25 rot (64b) + 20 4-cyc \\
     \texttt{ChaCha8}~\cite{bernstein2008chacha}  & 64\,B & 256\,b & 32\,b & 8  & 2.0 adds, 2.0 XOR, 2.0 rot (32-bit) \\
     \texttt{ChaCha20}~\cite{bernstein2008chacha} & 64\,B & 256\,b & 32\,b & 20 & 5.0 adds, 5.0 XOR, 5.0 rot (32-bit) \\
     \texttt{Gimli}~\cite{bernstein2017gimli}     & 48\,B & ---    & 32\,b & 24 & 0 adds (SP-box: AND/OR/XOR/rot, 32-bit) \\
@@ -109,7 +109,7 @@ For decryption, invert the rounds in reverse order $r=R-1,\dots,0$ using the inv
 \end{table}
 
 \paragraph{Invertibility and cross-verified Known-Answer Tests (KATs).}
-\texttt{cryptanalysis\_v2\_strong.rs} verified exact invertibility ($D_K(E_K(w)) = w$) on $10{,}000$ random $(w, K)$ pairs each at $R=16$ and $R=20$ (0 failures). Table~\ref{tab:kat} lists official KAT vectors verified bit-for-bit across independent Rust and Python implementations.
+Our Rust audit binary (\path{cryptanalysis_v2_strong.rs}) verified exact invertibility ($D_K(E_K(w)) = w$) on $10{,}000$ random $(w, K)$ pairs each at $R=16$ and $R=20$ (0 failures). Table~\ref{tab:kat} lists official KAT vectors verified bit-for-bit across independent Rust and Python implementations.
 
 \begin{table}[htbp]
   \centering
@@ -137,7 +137,7 @@ For decryption, invert the rounds in reverse order $r=R-1,\dots,0$ using the inv
   {\footnotesize *\texttt{KAT-1} key: \texttt{[0xDEADBEEFCAFEBABE, 0x0123456789ABCDEF, 0xFEDCBA9876543210, 0xA5A55A5A13579BDF]}.}
 \end{table}
 
-\subsection{Historical Ablations (Why \texttt{v0.2} Took This Form)}
+\subsection{Historical Ablations (Why \texorpdfstring{\texttt{v0.2}}{v0.2} Took This Form)}
 \label{sec:ablations}
 Earlier prototypes in the repository explain the design path: (i) an initial $\mathbb{Z}_{257}$ $3\to 4\to 5$ cube hierarchy suffered byte-0 doubling bias under \texttt{\% 256} truncation ($\chi^2=468.82, p=0.0000$; native $\mathbb{Z}_{257}$ passed at $p=0.7123$); (ii) byte-aligned $\mathrm{GF}(2^8)$ (\texttt{0x11B}) using branchless Fermat inversion ($a^{254}$) eliminated the bias ($\chi^2=221.12, p=0.9385$) but remained slow in scalar software (1.11\,MB/s C99, 1.16\,MB/s Rust); (iii) \texttt{BDT-ARX-Fast} ($k=4$, 56\,B) jumped to $\approx 500$\,MB/s scalar ARX; and (iv) \texttt{BDT-ARX v0.1} moved to register-native $2\times 2\times 2$ lanes ($665$\,MB/s) using a linear \texttt{xorshift64*} subkey PRG, later replaced by the 256-bit NUMS schedule in \texttt{v0.2}.
 
@@ -290,7 +290,7 @@ Table~\ref{tab:formal} contrasts (a) a greedy 64-bit characteristic trace for a 
   \end{subtable}
 \end{table}
 
-\subsection{Discovery: Full-Round Weak-Key Break on $2^{240}$ Keys}
+\subsection{Discovery: Full-Round Weak-Key Break on \texorpdfstring{$2^{240}$}{2\^{}240} Keys}
 \label{sec:weakkey}
 Testing twist-schedule sensitivity at $R=4$ with exact 64-bit Z3 immediately exposed a catastrophic flaw in \texttt{BDT-ARX v0.2}'s twist index formula: for \texttt{K\_zero}, Z3 returned \textbf{weight $= 0$ (probability 1) at $R=4$} in 21.93\,s with witness $\Delta w_1 = 2^{63}$. Inspecting the algebra reveals a far broader break:
 
@@ -325,27 +325,34 @@ We evaluate $1{,}000{,}000$ live keystream bits from \texttt{bdt\_arx\_v2 --dump
 
 \FloatBarrier
 \section{Hardware Architecture and Yosys Xilinx 7-Series Synthesis}
-We provide a synthesizable iterative Verilog-2001 core (\path{hw/bdt_arx_v2.v}, top module \texttt{bdt\_arx\_v2\_core}, default \texttt{ROUNDS=16}). During self-audit, we caught and fixed a specification bug in the earlier RTL revision where rounds $16$--$19$ reused constant $\mathrm{RC}_{16}$ instead of the distinct $\mathrm{RC}_{16..19}$ constants from Section~\ref{sec:spec}; all four constants are now implemented explicitly so \texttt{ROUNDS=20} matches Rust and Python bit-for-bit.
+We provide a synthesizable iterative Verilog-2001 core (\path{hw/bdt_arx_v2.v}, top module \path{bdt_arx_v2_core}, \texttt{ROUNDS=16}). During self-audit, we caught and fixed a specification bug in the earlier RTL revision where rounds $16$--$19$ reused constant $\mathrm{RC}_{16}$ instead of the distinct $\mathrm{RC}_{16..19}$ constants from Section~\ref{sec:spec}; all four constants are now implemented explicitly so \texttt{ROUNDS=20} matches Rust and Python bit-for-bit.
 
 \paragraph{Latency and I/O caveats.}
 Because asserting \texttt{start} registers \texttt{block\_in} into \texttt{state} for 1 clock cycle before stepping \texttt{rcnt} from $0$ to \texttt{ROUNDS-1}, exact total latency is $\mathbf{R+1}$ \textbf{cycles per 64-byte block} (17 cycles at $R=16$, 21 at $R=20$). Furthermore, top-level synthesis exposes the full 512-bit block and 256-bit key directly, yielding 771 \texttt{IBUF} and 513 \texttt{OBUF} cells (exceeding small Artix-7 package pin counts without an AXI/streaming wrapper).
 
 \paragraph{Post-synthesis resource report.}
-Automated synthesis runs inside GitHub Actions CI via Yosys~0.52~\cite{wolf2013yosys} (\texttt{synth\_xilinx -top bdt\_arx\_v2\_core -flatten; stat}): Table~\ref{tab:yosys} lists exact post-synthesis utilization for the fixed RTL. Crucially, the design synthesizes with \textbf{0 memories (0\,BRAM bits)} and \textbf{0 DSP slices}. No place-and-route static timing analysis ($F_{\max}$) has been performed yet; cycle-based throughput estimates (e.g., $64\,\text{B}/17\,\text{cycles}\times F_{\max}$) remain analytical projections.
+Automated synthesis runs inside GitHub Actions CI via Yosys~0.52~\cite{wolf2013yosys} using:
+\begin{center}\small
+  \texttt{synth\_xilinx -top bdt\_arx\_v2\_core -flatten; stat}
+\end{center}
+Table~\ref{tab:yosys} lists exact post-synthesis utilization for the fixed RTL. Crucially, the design synthesizes with \textbf{0 memories (0\,BRAM bits)} and \textbf{0 DSP slices}. No place-and-route static timing analysis ($F_{\max}$) has been performed yet; cycle-based throughput estimates (e.g., $64\,\text{B}/17\,\text{cycles}\times F_{\max}$) remain analytical projections.
 
 \begin{table}[htbp]
   \centering
-  \caption{Yosys~0.52 Xilinx 7-series post-synthesis utilization for the fixed \texttt{bdt\_arx\_v2\_core} (\texttt{ROUNDS=16}, \texttt{NUMS\_RC[0..19]} complete). \emph{Updated from fresh CI synthesis log.}}
+  \caption{Yosys~0.52 Xilinx 7-series post-synthesis utilization for the fixed \texttt{bdt\_arx\_v2\_core} (\texttt{ROUNDS=16}, \texttt{NUMS\_RC[0..19]} complete; CI run \texttt{51744571102}, \texttt{CHECK}: 0 problems, 2.85\,s CPU, 179.08\,MB peak RAM).}
   \label{tab:yosys}
   \footnotesize
   \begin{tabular}{@{}lrlr@{}}
     \toprule
     \textbf{Resource / Primitive} & \textbf{Count} & \textbf{Resource / Primitive} & \textbf{Count} \\
     \midrule
-    Estimated Logic Cells (LCs) & \textbf{PENDING} & Flip-Flops (\texttt{FDCE}) & \textbf{PENDING} \\
-    Total LUTs (\texttt{LUT1}--\texttt{LUT6}) & \textbf{PENDING} & Carry Chains (\texttt{CARRY4}) & \textbf{PENDING} \\
-    Wide Muxes (\texttt{MUXF7} / \texttt{MUXF8}) & PENDING & Inverters (\texttt{INV}) & PENDING \\
-    Memories / BRAM bits & \textbf{0 / 0} & I/O (\texttt{IBUF} / \texttt{OBUF} / \texttt{BUFG}) & PENDING \\
+    Estimated Logic Cells (LCs) & \textbf{4,529} & Flip-Flops (\texttt{FDCE}) & \textbf{1,031} \\
+    Total LUTs (\texttt{LUT1}--\texttt{LUT6}) & \textbf{5,452} & Carry Chains (\texttt{CARRY4}) & \textbf{82} \\
+    \quad \texttt{LUT6} / \texttt{LUT5} / \texttt{LUT4} & 2,212 / 903 / 631 & Wide Muxes (\texttt{MUXF7} / \texttt{MUXF8}) & 750 / 221 \\
+    \quad \texttt{LUT3} / \texttt{LUT2} / \texttt{LUT1} & 783 / 749 / 174 & Inverters (\texttt{INV}) & 1,032 \\
+    Memories / BRAM bits & \textbf{0 / 0} & I/O (\texttt{IBUF} / \texttt{OBUF} / \texttt{BUFG}) & 771 / 513 / 1 \\
+    \midrule
+    Total cells (incl.\ 1 \texttt{\$scopeinfo}) & 9,854 & Wires / Wire bits & 4,074 / 16,918 \\
     \bottomrule
   \end{tabular}
 \end{table}
