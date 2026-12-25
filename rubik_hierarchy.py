@@ -1,5 +1,5 @@
 """
-Hierarchical Multi-Level Rubik-Net Cipher (Pure Group + Prime-Field Arithmetic).
+Hierarchical Multi-Level BDT-ARX / Cubic Cipher (Pure Group + Prime-Field Arithmetic).
 
 Explores the user's two core ideas WITHOUT any AES S-box:
   1. Multi-level abstraction: 3x3x3 (26) -> 4x4x4 (56) -> 5x5x5 (98) nested
