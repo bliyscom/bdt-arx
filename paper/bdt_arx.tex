@@ -27,14 +27,14 @@
 
 \newtheorem{proposition}{Proposition}
 
-\title{\textbf{BDT-ARX: Constant-Time, Lookup-Table-Free Symmetric Primitives\\via Cubic Permutation Routing\\{\large (Revised Self-Audit Edition --- With Full-Round Weak-Key Finding)}}}
+\title{\textbf{BDT-ARX: Constant-Time, Lookup-Table-Free Symmetric Primitives\\via Cubic Permutation Routing\\{\large (v0.2 Self-Audit, $2^{240}$ Weak-Key Break, and Hardened v0.3 Redesign)}}}
 \author{
   Babey Dimla Tonny\\
   \small Center of Excellence in Eco-informatics, School of Science\\
   \small Walailak University, Nakhon Si Thammarat, Thailand\\
   \small \texttt{https://github.com/bliyscom/bdt-arx}
 }
-\date{Research Preprint --- Draft v0.2.1 (December 2026)}
+\date{Research Preprint --- Draft v0.3 (December 2026)}
 
 \begin{document}
 \maketitle
@@ -42,7 +42,7 @@
 \begin{abstract}
 We present and critically audit \textbf{BDT-ARX v0.2}, an experimental constant-time, lookup-table-free 512-bit symmetric block cipher (256-bit key) whose diffusion layer uses exact reversible 4-cycle permutations of the 8 vertices of a $2\times 2\times 2$ cube, paired with four parallel 64-bit Add--Rotate--Xor (ARX) half-rounds and SHA-256-style Nothing-Up-My-Sleeve (NUMS) round constants. To provide transparent, reproducible baselines, we evaluate \texttt{BDT-ARX v0.2} inside a \emph{single unified benchmark binary} (7 timed trials, reporting median and min--max range) against pure scalar Rust \texttt{AES-256} (constant-time), \texttt{ChaCha20}, and \texttt{ChaCha8}. At $R=16$ rounds with 4-way interleaving (zero hand-written assembly, zero lookup tables), \texttt{BDT-ARX-16 v0.2} achieves a median \textbf{1,143.44\,MB/s} in registers ($[1{,}074.20, 1{,}197.82]$; $2.16\times$ scalar \texttt{ChaCha20} at 529.78\,MB/s) and \textbf{588.63\,MB/s} in real 1\,MiB CTR XOR encryption with Davies--Meyer feedforward ($1.51\times$ scalar \texttt{ChaCha20} CTR at 389.50\,MB/s).
 
-We subject the design to a strengthened 16-key empirical attack battery (multi-key differential, MSB related-key, cancelling MSB related-key, rotational cryptanalysis, and multi-key integral cubes), an 8-test (9 $p$-value) NIST SP~800-22 subset on $10^6$ live bits, exact 64-bit and scaled 16-bit Z3 SMT differential search, and Xilinx 7-series synthesis via Yosys~0.52. Crucially, our \textbf{exact 64-bit Z3 audit discovers a real full-round weak-key break in \texttt{BDT-ARX v0.2}}: for all $2^{240}$ keys whose four 64-bit words satisfy $K_i \equiv 0 \pmod{16}$, the twist index $(rk_{r,0}\oplus \mathrm{RC}_r)\bmod 16$ vanishes identically across every round, permanently decoupling lanes $\{0,1,2,3\}$ from $\{4,5,6,7\}$ with probability~$1$ for \emph{all}~$R$ (verified empirically $1{,}000/1{,}000$ at $R=20$, alongside a probability-1 4-round trail). We release exact cross-verified Python/Rust Known-Answer Test (KAT) vectors, a fixed synthesizable Verilog-2001 core (\texttt{bdt\_arx\_v2\_core}, latency $R+1=17$ cycles), and a concrete remediation roadmap for \texttt{v0.3}. \textbf{BDT-ARX is broken on a $2^{-16}$ weak-key class and is strictly an unaudited research artifact, \emph{not} for production use.}
+We subject the design to a strengthened 16-key empirical attack battery (multi-key differential, MSB related-key, cancelling MSB related-key, rotational cryptanalysis, and multi-key integral cubes), an 8-test (9 $p$-value) NIST SP~800-22 subset on $10^6$ live bits, exact 64-bit and scaled 16-bit Z3 SMT differential search, and Xilinx 7-series synthesis via Yosys~0.52. Crucially, our \textbf{exact 64-bit Z3 audit discovers a real full-round weak-key break in \texttt{BDT-ARX v0.2}}: for all $2^{240}$ keys whose four 64-bit words satisfy $K_i \equiv 0 \pmod{16}$, the twist index $(rk_{r,0}\oplus \mathrm{RC}_r)\bmod 16$ vanishes identically across every round, permanently decoupling lanes $\{0,1,2,3\}$ from $\{4,5,6,7\}$ with probability~$1$ for \emph{all}~$R$ (verified empirically $1{,}000/1{,}000$ at $R=20$, alongside a probability-1 4-round trail). We release exact cross-verified Python/Rust Known-Answer Test (KAT) vectors for both \texttt{v0.2} and \texttt{v0.3}. Finally, we design, implement, and verify \textbf{\texttt{BDT-ARX v0.3}}, which replaces the single key-dependent 4-cycle twist with deterministic alternating cross-half full-cube double-twists ($M_0 \to M_1 \to M_2$) and zero-gate even-lane rotations $(7,19,31,41)$. \texttt{BDT-ARX-16 v0.3} \textbf{eliminates the weak-key break completely} ($0/1{,}000$ decoupled), lifts the exact 64-bit Z3 2-round bound from $0$ to $1$ uniformly across \emph{all} $2^{256}$ keys, reaches \textbf{900.34\,MB/s} in registers and \textbf{543.81\,MB/s} in 1\,MiB CTR XOR ($1.73\times$ / $1.41\times$ scalar \texttt{ChaCha20}), clears all 16-key attacks at $R=16$ (cube mean $0.25/0.25$, exact ideal), passes 8/8 NIST SP~800-22 tests (9 $p$-values), and synthesizes via Yosys~0.52 with a 64-bit streaming wrapper (\texttt{bdt\_arx\_v3\_stream}) at \textbf{2,550 LCs, 2,873 LUTs ($-47.3\%$), 0 \texttt{MUXF8}, 135 I/O pins ($-89.5\%$), and 0 BRAMs/DSPs}. \textbf{BDT-ARX remains an unaudited research artifact, \emph{not} for production deployment.}
 \end{abstract}
 
 \section{Introduction}
@@ -195,7 +195,7 @@ To remove single-key cherry-picking and single-trial cube noise (where 1 zero by
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{fig2_security_analysis.pdf}
-  \caption{(A) Multi-key empirical bias decay across 16 random 256-bit keys for \texttt{BDT-ARX v0.2}; the cancelling MSB related-key attack (\texttt{RK-Cancel}) stays visibly above \texttt{MK-Diff} through $R=12$ before reaching the noise floor at $R=16$. (B) Greedy 64-bit $\mathrm{xdp}^+$ characteristic weight for a non-weak key.}
+  \caption{(A) Strengthened 16-key empirical bias decay on \texttt{BDT-ARX v0.3} (zero weak keys): all attacks clear cleanly into the noise floor at $R=16$. (B) Real Yosys~0.52 Xilinx 7-series synthesis comparison showing total LUTs and wide muxes (\texttt{MUXF7}+\texttt{MUXF8}) across \texttt{v0.2\_core}, \texttt{v0.3\_core}, and the 64-bit streaming wrapper \texttt{v0.3\_stream} (0 BRAMs, 0 DSPs).}
   \label{fig:security}
 \end{figure}
 
@@ -319,9 +319,50 @@ We evaluate $1{,}000{,}000$ live keystream bits from \texttt{bdt\_arx\_v2 --dump
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{fig3_nist_pvalues.pdf}
-  \caption{Observed $p$-values for the 8 implemented NIST SP~800-22 tests (9 $p$-values total) on $1{,}000{,}000$ live \texttt{BDT-ARX-16 v0.2} bits under a non-weak key. All exceed $\alpha = 0.01$.}
+  \caption{Observed $p$-values for the 8 implemented NIST SP~800-22 tests (9 $p$-values total) on $1{,}000{,}000$ live bits of \texttt{BDT-ARX-16 v0.2} (non-weak key) and \texttt{BDT-ARX-16 v0.3} (zero weak keys). All exceed $\alpha = 0.01$.}
   \label{fig:nist}
 \end{figure}
+
+\FloatBarrier
+\section{\texorpdfstring{\texttt{BDT-ARX v0.3}}{BDT-ARX v0.3}: Eliminating Weak Keys and Halving Silicon Area}
+\label{sec:v3}
+Guided directly by Section~\ref{sec:weakkey}, we designed and implemented \textbf{\texttt{BDT-ARX v0.3}} (\path{rust_port/src/bin/bdt_arx_v3.rs}, \path{formal_analysis/z3_v3_64bit.py}, \path{hw/bdt_arx_v3.v}) with two minimal, zero-table changes while keeping the 256-bit key, 512-bit block, NUMS constants, and 4-way ILP:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Deterministic alternating cross-half double-twists ($M_0 \to M_1 \to M_2$, period 3):}
+  Each move consists of two disjoint 4-cycles covering all 8 cube vertices and crossing halves $\{0..3\}\leftrightarrow\{4..7\}$:
+  $M_0=\{[0,1,5,4],[2,3,7,6]\}$, $M_1=\{[0,2,6,4],[1,3,7,5]\}$,
+  $M_2=\{[0,3,5,6],[1,2,4,7]\}$.
+  Because the permutation is key-independent, \emph{no weak-key twist sequence can exist} across all $2^{256}$ keys, and full 8-lane diffusion occurs in 2 rounds.
+  \item \textbf{Zero-gate even-lane rotations:} After each ARX half-round, rotate $w_{2p} \leftarrow w_{2p} \lll \tau_p$ with $(\tau_0,\tau_1,\tau_2,\tau_3)=(7,19,31,41)$, breaking carry-free MSB ($2^{63}$) weight-0 persistence after one round.
+\end{enumerate}
+
+\paragraph{Verification, KATs, and weak-key immunity.}
+\texttt{bdt\_arx\_v3} passed exact invertibility on $10{,}000$ random $(w,K)$ pairs each at $R\in\{8,12,16\}$, achieved \textbf{0 / 1,000 decoupled} on the former \texttt{v0.2} $2^{240}$ weak-key class (vs.\ 1,000/1,000 in \texttt{v0.2}), and matched independent Python KAT vectors bit-for-bit (\texttt{KAT-0 R=16}: \texttt{5d58507a2852354b} $\dots$ \texttt{530561fcd1224050}; \texttt{KAT-1 R=16}: \texttt{c53f0384b2646b37} $\dots$ \texttt{a044d09153916a00}; full 64-byte vectors in \path{bdt_arx_v3.rs}).
+
+\begin{table}[htbp]
+  \centering
+  \caption{Unified 7-trial benchmark (\texttt{bdt\_arx\_v3.rs}), strengthened 16-key cryptanalysis, and exact Z3 differential bounds for \texttt{BDT-ARX v0.3} (recommended default: $R=16$).}
+  \label{tab:v3}
+  \scriptsize\setlength{\tabcolsep}{2.5pt}
+  \begin{tabular}{@{}lrrr|rc@{}}
+    \toprule
+    \textbf{Variant (Same Binary)} & \textbf{Med MB/s} & \textbf{$[\min,\max]$} & \textbf{vs.\ CC20} & \textbf{16-Key Metric ($R=16$)} & \textbf{Value} \\
+    \midrule
+    \texttt{ChaCha20} (scalar, reg)        & 521.82  & $[499.5, 540.8]$   & $1.00\times$ & \texttt{MK-Diff} (320K)    & \textbf{0.0028} \\
+    \texttt{ChaCha8} (scalar, reg)         & 1,195.82 & $[1{,}078.0, 1{,}337.6]$ & $2.29\times$ & \texttt{RK-MSB} (160K)     & \textbf{0.0039} \\
+    \texttt{ChaCha20} (1\,MiB CTR XOR)     & 385.16  & $[354.6, 402.4]$   & $1.00\times$ & \texttt{RK-Cancel} (160K)  & \textbf{0.0041} \\
+    \texttt{BDT-ARX-16 v0.2}* (4-way reg)  & 1,176.72 & $[976.6, 1{,}219.4]$ & $2.26\times$ & \texttt{Rot($\lll 1$)} (160K) & \textbf{0.0035} \\
+    \texttt{BDT-ARX-12 v0.3} (4-way reg)   & 1,151.60 & $[1{,}010.2, 1{,}252.7]$ & $2.21\times$ & \texttt{Lin} (50K)         & \textbf{0.0160} \\
+    \texttt{BDT-ARX-12 v0.3} (1\,MiB CTR)  & 627.07  & $[530.6, 659.3]$   & $1.63\times$ & \texttt{MK-Cube} 4b / 8b   & \textbf{0.25(1) / 0.25(2)} \\
+    \textbf{\texttt{BDT-ARX-16 v0.3} (4-way reg)} & \textbf{900.34} & $[755.2, 915.0]$ & $\mathbf{1.73\times}$ & Weak-key decouple & \textbf{0 / 1,000} \\
+    \textbf{\texttt{BDT-ARX-16 v0.3} (1\,MiB CTR)} & \textbf{543.81} & $[511.3, 571.5]$ & $\mathbf{1.41\times}$ & Exact 64b Z3 $R=2$ & \textbf{1} (all $2^{256}$ keys) \\
+    \bottomrule
+  \end{tabular}
+  \vspace{2pt}
+  {\footnotesize *\texttt{v0.2} is broken on $2^{240}$ weak keys. Note: \texttt{BDT-ARX-12 v0.3} still showed \texttt{MK-Diff=0.0591} and \texttt{RK-Cancel=0.0255}; we therefore recommend \textbf{$R=16$} as the full-strength \texttt{v0.3} default. Scaled 16-bit Z3 global minima for \texttt{v0.3}: $R=1\!:0,\; R=2\!:1,\; R=3\!:1,\; R=4\!:3$ (all $2^{256}$ keys).}
+\end{table}
+
+Hoisting the round-parity twist selector outside the 4-lane loop lifted \texttt{BDT-ARX-16 v0.3} from 780.02 to \textbf{900.34\,MB/s} in registers (and 492.44 to \textbf{543.81\,MB/s} in 1\,MiB CTR XOR). On $1{,}000{,}000$ live \texttt{BDT-ARX-16 v0.3} bits (\path{formal_analysis/nist_v3.py}), all \textbf{8 NIST SP~800-22 tests (9 $p$-values)} pass cleanly: Monobit ($0.8415$), Block Freq ($0.1768$), Runs ($0.9586$), Longest Run ($0.7497$), CumSum Fwd ($0.9959$) and Bwd ($0.9481$), ApproxEnt ($0.8470$), and Serial ($p_1=0.9789, p_2=0.9585$).
 
 \FloatBarrier
 \section{Hardware Architecture and Yosys Xilinx 7-Series Synthesis}
@@ -339,35 +380,33 @@ Table~\ref{tab:yosys} lists exact post-synthesis utilization for the fixed RTL. 
 
 \begin{table}[htbp]
   \centering
-  \caption{Yosys~0.52 Xilinx 7-series post-synthesis utilization for the fixed \texttt{bdt\_arx\_v2\_core} (\texttt{ROUNDS=16}, \texttt{NUMS\_RC[0..19]} complete; CI run \texttt{51744571102}, \texttt{CHECK}: 0 problems, 2.85\,s CPU, 179.08\,MB peak RAM).}
+  \caption{Yosys~0.52 Xilinx 7-series post-synthesis comparison across \texttt{v0.2} and \texttt{v0.3} (\texttt{ROUNDS=16}, \texttt{NUMS\_RC[0..19]} complete; CI run \texttt{51746006000}, \texttt{CHECK}: 0 problems).}
   \label{tab:yosys}
-  \footnotesize
-  \begin{tabular}{@{}lrlr@{}}
+  \footnotesize\setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}lrrrrrrr@{}}
     \toprule
-    \textbf{Resource / Primitive} & \textbf{Count} & \textbf{Resource / Primitive} & \textbf{Count} \\
+    \textbf{Synthesized Module} & \textbf{Est.\ LCs} & \textbf{LUTs} & \textbf{\texttt{FDCE} FFs} & \textbf{\texttt{CARRY4}} & \textbf{\texttt{MUXF7 / F8}} & \textbf{I/O Pins} & \textbf{BRAM/DSP} \\
     \midrule
-    Estimated Logic Cells (LCs) & \textbf{4,529} & Flip-Flops (\texttt{FDCE}) & \textbf{1,031} \\
-    Total LUTs (\texttt{LUT1}--\texttt{LUT6}) & \textbf{5,452} & Carry Chains (\texttt{CARRY4}) & \textbf{82} \\
-    \quad \texttt{LUT6} / \texttt{LUT5} / \texttt{LUT4} & 2,212 / 903 / 631 & Wide Muxes (\texttt{MUXF7} / \texttt{MUXF8}) & 750 / 221 \\
-    \quad \texttt{LUT3} / \texttt{LUT2} / \texttt{LUT1} & 783 / 749 / 174 & Inverters (\texttt{INV}) & 1,032 \\
-    Memories / BRAM bits & \textbf{0 / 0} & I/O (\texttt{IBUF} / \texttt{OBUF} / \texttt{BUFG}) & 771 / 513 / 1 \\
-    \midrule
-    Total cells (incl.\ 1 \texttt{\$scopeinfo}) & 9,854 & Wires / Wire bits & 4,074 / 16,918 \\
+    \texttt{bdt\_arx\_v2\_core} (weak keys) & 4,529 & 5,452 & 1,031 & 82 & 750 / 221 & 1,284 & 0 / 0 \\
+    \texttt{bdt\_arx\_v3\_core} (raw ports) & ---   & 3,938 & 1,033 & 66 & 1,263 / 559 & 1,284 & 0 / 0 \\
+    \textbf{\texttt{bdt\_arx\_v3\_stream} (64b bus)} & \textbf{2,550} & \textbf{2,873} & \textbf{1,804} & \textbf{67} & \textbf{369 / 0} & \textbf{135} & \textbf{0 / 0} \\
     \bottomrule
   \end{tabular}
+  \vspace{2pt}
+  {\footnotesize Relative to \texttt{v0.2}, \texttt{bdt\_arx\_v3\_stream} cuts total LUTs by \textbf{47.3\%} (5,452\,$\to$\,2,873), eliminates \textbf{100\%} of \texttt{MUXF8} primitives, and reduces top-level pins by \textbf{89.5\%} (1,284\,$\to$\,135: 70 \texttt{IBUF} + 65 \texttt{OBUF}), fitting small Artix-7 devices.}
 \end{table}
 
 \FloatBarrier
 \section{Open Challenges, Limitations, and Explicit Non-Claims}
 \begin{enumerate}[leftmargin=1.5em]
-  \item \textbf{Fix and re-audit \texttt{v0.3}:} Implement cross-half multi-twists and non-cancelling twist indices, then re-run exact 64-bit Z3/MILP bounds through $R=8\text{--}16$ (including full differential hull summation).
+  \item \textbf{Deep formal bounds on \texttt{v0.3}:} Having implemented cross-half double-twists and proved $R=2$ minimum weight $1$ in exact 64-bit Z3, extending MILP/SAT bounds and full differential hull summation through $R=8\text{--}16$ remains open.
   \item \textbf{Linear hull and impossible-differential bounds:} Beyond our single-key empirical linear check, formal linear trail bounds and multi-round impossible-differential/boomerang searches remain open.
-  \item \textbf{Streaming hardware wrapper and P\&R:} Wrap \texttt{bdt\_arx\_v2\_core} behind a 32- or 64-bit bus interface and run Vivado or \texttt{nextpnr} place-and-route to measure true $F_{\max}$, power, and area-delay product vs.\ iterative AES/ChaCha cores.
-  \item \textbf{Explicit non-claims:} \texttt{BDT-ARX v0.2} is \emph{not} secure for production use: Section~\ref{sec:weakkey} establishes a full-round weak-key break on $2^{240}$ keys. No post-quantum advantage beyond standard Grover bounds is claimed, and passing NIST SP~800-22 subsets does not constitute a security proof.
+  \item \textbf{Place-and-route timing ($F_{\max}$):} Having built and Yosys-synthesized the 64-bit streaming wrapper \texttt{bdt\_arx\_v3\_stream} (135 pins, 2,550 LCs, 2,873 LUTs), running Vivado or \texttt{nextpnr} place-and-route to measure true $F_{\max}$, power, and area-delay product vs.\ iterative AES/ChaCha cores remains open.
+  \item \textbf{Explicit non-claims:} \texttt{BDT-ARX v0.2} is broken on $2^{240}$ weak keys (Section~\ref{sec:weakkey}). \texttt{BDT-ARX v0.3} removes that break but remains an unaudited research primitive---do \emph{not} use it to protect production secrets. No post-quantum advantage beyond standard Grover bounds is claimed, and passing NIST SP~800-22 subsets does not constitute a security proof.
 \end{enumerate}
 
 \section{Conclusion}
-Subjecting \texttt{BDT-ARX v0.2} to top-tier adversarial scrutiny produced both stronger engineering evidence and a decisive security catch. On a unified 7-trial benchmark, 4-way portable \texttt{BDT-ARX-16 v0.2} reaches a median \textbf{1,143.44\,MB/s} in registers and \textbf{588.63\,MB/s} in real 1\,MiB CTR XOR encryption ($1.51\times$ scalar \texttt{ChaCha20}), clears strengthened 16-key empirical attacks at $R\in\{16,20\}$ (even after \texttt{RK-Cancel} exposed bias $0.0310$ at $R=12$), and matches Python/Rust KATs bit-for-bit. Simultaneously, exact 64-bit Z3 SMT verification exposed a genuine \textbf{probability-1, full-round decoupling break on $2^{240}$ weak keys} ($K_i \equiv 0 \pmod{16}$) alongside an RTL constant-table bug for $R>16$---underscoring why formal automated cryptanalysis and open self-auditing are indispensable before any new primitive can claim maturity.
+Subjecting \texttt{BDT-ARX v0.2} to top-tier adversarial scrutiny led to a full design-audit-redesign cycle. Exact 64-bit Z3 SMT verification exposed a genuine \textbf{probability-1, full-round decoupling break on $2^{240}$ weak keys} ($K_i \equiv 0 \pmod{16}$) alongside an RTL constant-table bug for $R>16$. Our hardened redesign, \textbf{\texttt{BDT-ARX-16 v0.3}}, eliminates the weak-key class completely (\texttt{0/1,000} decoupled, exact 64-bit Z3 $R=2$ bound raised from $0$ to $1$ across all $2^{256}$ keys), clears strengthened 16-key empirical attacks at $R=16$ (with exact ideal \texttt{0.25/0.25} cube mean) and 8/8 NIST SP~800-22 tests (9 $p$-values), delivers \textbf{900.34\,MB/s} in registers and \textbf{543.81\,MB/s} in 1\,MiB CTR XOR ($1.73\times$ / $1.41\times$ scalar \texttt{ChaCha20}), and cuts Xilinx 7-series FPGA LUTs by \textbf{47.3\%} (2,873 LUTs, 2,550 LCs, 0 \texttt{MUXF8}, 135 pins, 0 BRAMs/DSPs) with a 64-bit streaming wrapper. Complete global MILP/SAT hull bounds through $R=16$ and Vivado/\texttt{nextpnr} place-and-route timing remain the key open steps before considering \texttt{BDT-ARX v0.3} mature.
 
 \section*{Reproducibility}
 All Rust, C99, Python, Verilog, Z3, figure, and LaTeX sources are available at \url{https://github.com/bliyscom/bdt-arx}. Run \texttt{python reproduce.py} to reproduce all core suites deterministically.

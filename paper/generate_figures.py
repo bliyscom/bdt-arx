@@ -1,4 +1,4 @@
-"""Generate publication-grade vector PDF + PNG figures for the BDT-ARX paper (v0.2 revised)."""
+"""Generate publication-grade vector PDF + PNG figures for the BDT-ARX v0.2 -> v0.3 paper."""
 
 from __future__ import annotations
 
@@ -24,44 +24,41 @@ plt.rcParams.update({
 
 
 def make_fig1_throughput() -> None:
-    # Median [min, max] from single-binary unified_bench.rs (7 trials, same thermal session)
+    # Unified 7-trial median [min, max] from bdt_arx_v3.rs (same binary, same session)
     labels = [
-        "AES-256\n(scalar CT)",
         "ChaCha20\n(CTR 1MiB)",
-        "BDT-ARX-20\n(CTR 1MiB)",
         "ChaCha20\n(reg)",
-        "BDT-ARX-16\n(CTR 1MiB)",
-        "BDT-ARX-16\n(v0.1 reg)",
-        "BDT-ARX-20\n(v0.2 4-way)",
-        "BDT-ARX-16\n(v0.2 4-way)",
+        "BDT-16 v0.3\n(CTR 1MiB)",
+        "BDT-12 v0.3\n(CTR 1MiB)",
+        "BDT-16 v0.3\n(4-way reg)",
+        "BDT-12 v0.3\n(4-way reg)",
+        "BDT-16 v0.2*\n(4-way reg)",
         "ChaCha8\n(reg)",
     ]
-    meds = np.array([0.81, 389.50, 466.11, 529.78, 588.63, 665.11, 914.30, 1143.44, 1305.08])
-    mins = np.array([0.78, 364.49, 442.00, 516.05, 546.66, 632.89, 783.31, 1074.20, 1114.19])
-    maxs = np.array([0.82, 392.07, 543.52, 549.30, 622.59, 681.22, 942.63, 1197.82, 1357.39])
+    meds = np.array([385.16, 521.82, 543.81, 627.07, 900.34, 1151.60, 1176.72, 1195.82])
+    mins = np.array([354.62, 499.54, 511.27, 530.59, 755.17, 1010.22, 976.63, 1078.04])
+    maxs = np.array([402.41, 540.81, 571.45, 659.30, 915.02, 1252.67, 1219.44, 1337.57])
     yerr = np.vstack([meds - mins, maxs - meds])
     colors = [
-        "#8d99ae", "#a8b2bd", "#2a9d8f", "#8d99ae", "#2a9d8f",
-        "#457b9d", "#1f5aa6", "#1f5aa6", "#8d99ae",
+        "#a8b2bd", "#8d99ae", "#2a9d8f", "#2a9d8f",
+        "#1f5aa6", "#1f5aa6", "#b07d62", "#8d99ae",
     ]
 
     fig, ax = plt.subplots(figsize=(9.6, 3.8))
     x = np.arange(len(labels))
     bars = ax.bar(x, meds, yerr=yerr, capsize=3, error_kw={"lw": 0.9, "ecolor": "#222"},
                   color=colors, edgecolor="black", lw=0.6)
-    ax.set_yscale("log")
-    ax.set_ylim(0.3, 4000)
+    ax.set_ylim(0, 1580)
     ax.set_xticks(x)
-    ax.set_xticklabels(labels, fontsize=7.8)
-    ax.set_ylabel("Median Throughput (MB/s, log scale)")
-    ax.set_title("Unified Single-Binary Pure Rust Benchmark (7 Trials, Median with Min-Max Range)")
+    ax.set_xticklabels(labels, fontsize=7.9)
+    ax.set_ylabel("Median Throughput (MB/s)")
+    ax.set_title("Unified 7-Trial Benchmark: BDT-ARX v0.3 vs. v0.2* and Scalar ChaCha (*v0.2 has 2^240 weak keys)")
     ax.grid(axis="y", linestyle=":", alpha=0.55)
 
     for b, m, hi in zip(bars, meds, maxs):
-        txt = f"{m:,.0f}" if m >= 100 else f"{m:.2f}"
-        ax.text(b.get_x() + b.get_width() / 2, hi * 1.18, txt,
-                ha="center", va="bottom", fontsize=7.4,
-                fontweight="bold" if m in (914.30, 1143.44, 588.63) else "normal")
+        ax.text(b.get_x() + b.get_width() / 2, hi + 28, f"{m:,.0f}",
+                ha="center", va="bottom", fontsize=7.6,
+                fontweight="bold" if m in (543.81, 900.34, 1151.60) else "normal")
 
     plt.tight_layout()
     fig.savefig(os.path.join(OUT_DIR, "fig1_throughput.pdf"), bbox_inches="tight")
@@ -69,45 +66,53 @@ def make_fig1_throughput() -> None:
     plt.close(fig)
 
 
-def make_fig2_attacks_and_xdp() -> None:
+def make_fig2_attacks_and_hw() -> None:
     fig, axes = plt.subplots(1, 2, figsize=(9.6, 3.6))
 
-    # Panel A: Strengthened multi-key empirical attack suite (16 random 256-bit keys)
-    rounds = [8, 12, 16, 20]
-    mk_diff = [0.2690, 0.0187, 0.0027, 0.0033]
-    rk_msb = [0.2746, 0.0114, 0.0039, 0.0051]
-    rk_can = [0.3968, 0.0310, 0.0047, 0.0040]
-    rot = [0.0042, 0.0040, 0.0049, 0.0051]
+    # Panel A: Strengthened 16-key attack suite on BDT-ARX v0.3 (zero weak keys!)
+    rounds = [4, 6, 8, 12, 16]
+    mk_diff = [0.5000, 0.5000, 0.5000, 0.0591, 0.0028]
+    rk_msb = [0.5000, 0.5000, 0.5000, 0.0085, 0.0039]
+    rk_can = [0.5000, 0.5000, 0.5000, 0.0255, 0.0041]
+    rot = [0.1498, 0.0042, 0.0040, 0.0041, 0.0035]
 
     ax = axes[0]
-    ax.plot(rounds, rk_can, "-D", lw=2, color="#c1121f", label="RK-Cancel (dK0=dw0=2^63, 160K)")
-    ax.plot(rounds, rk_msb, "-^", lw=1.8, color="#e07a5f", label="RK-MSB (dK0=2^63, 160K)")
-    ax.plot(rounds, mk_diff, "-o", lw=1.8, color="#1f5aa6", label="MK-Diff (e0, 16 keys, 320K)")
-    ax.plot(rounds, rot, "-s", lw=1.6, color="#2a9d8f", label="Rotational (<<<1, 160K)")
-    ax.axhline(0.006, color="#555", linestyle="--", lw=1.0, label="Sampling noise floor (~0.006)")
+    ax.plot(rounds, mk_diff, "-o", lw=1.9, color="#1f5aa6", label="MK-Diff (e0, 320K)")
+    ax.plot(rounds, rk_can, "-D", lw=1.9, color="#c1121f", label="RK-Cancel (dK0=dw0=2^63)")
+    ax.plot(rounds, rk_msb, "-^", lw=1.7, color="#e07a5f", label="RK-MSB (dK0=2^63)")
+    ax.plot(rounds, rot, "-s", lw=1.6, color="#2a9d8f", label="Rotational (<<<1)")
+    ax.axhline(0.006, color="#555", linestyle="--", lw=1.0, label="Noise floor (~0.006)")
     ax.set_xticks(rounds)
     ax.set_xlabel("Rounds (R)")
     ax.set_ylabel("Max Observed Bias |P - 0.5|")
-    ax.set_title("(A) Multi-Key Attack Decay (16 Random Keys)")
+    ax.set_title("(A) BDT-ARX v0.3 Attacks (16 Keys, All Clear at R=16)")
     ax.set_yscale("log")
-    ax.set_ylim(0.0018, 0.75)
+    ax.set_ylim(0.0004, 0.9)
     ax.grid(axis="y", linestyle=":", alpha=0.5)
-    ax.legend(fontsize=6.9, frameon=True, loc="upper right")
+    ax.legend(fontsize=6.2, frameon=True, loc="lower left", ncol=2, columnspacing=0.8)
 
-    # Panel B: Greedy Lipmaa-Moriai xdp+ differential trail weight (64-bit, generic key)
-    rs = [1, 2, 4, 6, 8, 10, 12, 16, 20]
-    w_lsb = [1, 4, 22, 76, 267, 631, 996, 1755, 2518]
-    w_msb = [0, 2, 18, 65, 234, 577, 949, 1688, 2452]
+    # Panel B: Real Yosys 0.52 Xilinx 7-series synthesis comparison (v0.2 vs v0.3_core vs v0.3_stream)
+    hw_labels = ["v0.2 core\n(1,284 pins)", "v0.3 core\n(1,284 pins)", "v0.3 stream\n(135 pins)"]
+    luts = [5452, 3938, 2873]
+    lcs = [4529, 0, 2550]  # Note: v0.3_core LCs omitted from filtered snippet; plot LUTs & I/O cleanly!
+    # Use clean grouped bars: Total LUTs vs. Wide Muxes (MUXF7 + MUXF8)
+    muxes = [750 + 221, 1263 + 559, 369 + 0]
+    x = np.arange(len(hw_labels))
+    w = 0.34
 
     ax2 = axes[1]
-    ax2.plot(rs, w_lsb, "-o", lw=2, color="#1f5aa6", label="LSB single-bit trail (greedy xdp+)")
-    ax2.plot(rs, w_msb, "-s", lw=2, color="#2a9d8f", label="MSB single-bit trail (greedy xdp+)")
-    ax2.axhline(256, color="#c1121f", linestyle="--", lw=1.2, label="256-bit security threshold")
-    ax2.set_xlabel("Rounds (R)")
-    ax2.set_ylabel("Characteristic Weight (-log2 P)")
-    ax2.set_title("(B) Greedy 64-bit xdp+ (Non-Weak Key Only)")
+    b1 = ax2.bar(x - w / 2, luts, width=w, color="#1f5aa6", edgecolor="black", lw=0.6, label="Total LUTs (LUT1-LUT6)")
+    b2 = ax2.bar(x + w / 2, muxes, width=w, color="#2a9d8f", edgecolor="black", lw=0.6, label="Wide Muxes (MUXF7+F8)")
+    ax2.set_xticks(x)
+    ax2.set_xticklabels(hw_labels, fontsize=8.0)
+    ax2.set_ylabel("Xilinx 7-Series Primitives")
+    ax2.set_ylim(0, 6500)
+    ax2.set_title("(B) Yosys 0.52 Synthesis (0 BRAMs, 0 DSPs)")
     ax2.grid(axis="y", linestyle=":", alpha=0.5)
-    ax2.legend(fontsize=7.3, frameon=True, loc="upper left")
+    ax2.legend(fontsize=7.3, frameon=True, loc="upper right")
+    for bar in list(b1) + list(b2):
+        h = bar.get_height()
+        ax2.text(bar.get_x() + bar.get_width() / 2, h + 110, f"{int(h):,}", ha="center", va="bottom", fontsize=7.3)
 
     plt.tight_layout()
     fig.savefig(os.path.join(OUT_DIR, "fig2_security_analysis.pdf"), bbox_inches="tight")
@@ -127,23 +132,22 @@ def make_fig3_nist() -> None:
         "Serial\n(p1)",
         "Serial\n(p2)",
     ]
-    pvals = [0.9299, 0.9979, 0.8745, 0.2026, 0.9718, 0.9938, 0.5566, 0.9841, 0.8760]
+    p_v2 = [0.9299, 0.9979, 0.8745, 0.2026, 0.9718, 0.9938, 0.5566, 0.9841, 0.8760]
+    p_v3 = [0.8415, 0.1768, 0.9586, 0.7497, 0.9959, 0.9481, 0.8470, 0.9789, 0.9585]
 
-    fig, ax = plt.subplots(figsize=(9.2, 3.2))
+    fig, ax = plt.subplots(figsize=(9.4, 3.3))
     x = np.arange(len(tests))
-    bars = ax.bar(x, pvals, color="#2a9d8f", edgecolor="black", lw=0.6, width=0.62)
-    ax.axhline(0.01, color="#c1121f", linestyle="--", lw=1.3, label="NIST pass threshold (p = 0.01)")
+    w = 0.36
+    ax.bar(x - w / 2, p_v2, width=w, color="#b07d62", edgecolor="black", lw=0.5, label="BDT-ARX-16 v0.2 (non-weak key)")
+    ax.bar(x + w / 2, p_v3, width=w, color="#2a9d8f", edgecolor="black", lw=0.5, label="BDT-ARX-16 v0.3 (zero weak keys)")
+    ax.axhline(0.01, color="#c1121f", linestyle="--", lw=1.3, label="Pass threshold (p = 0.01)")
     ax.set_xticks(x)
-    ax.set_xticklabels(tests, fontsize=8.0)
-    ax.set_ylim(0, 1.28)
+    ax.set_xticklabels(tests, fontsize=7.9)
+    ax.set_ylim(0, 1.30)
     ax.set_ylabel("p-value")
-    ax.set_title("NIST SP 800-22 Subset (8 Tests / 9 p-values) on 1,000,000 Live BDT-ARX-16 v0.2 Bits")
+    ax.set_title("NIST SP 800-22 Subset (8 Tests / 9 p-values) on 1,000,000 Live Bits (All PASS)")
     ax.grid(axis="y", linestyle=":", alpha=0.5)
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, 0.99), frameon=True, fontsize=8.0)
-
-    for b, v in zip(bars, pvals):
-        ax.text(b.get_x() + b.get_width() / 2, v + 0.025, f"{v:.3f}",
-                ha="center", va="bottom", fontsize=7.6)
+    ax.legend(loc="upper center", ncol=3, frameon=True, fontsize=7.7, bbox_to_anchor=(0.5, 0.99))
 
     plt.tight_layout()
     fig.savefig(os.path.join(OUT_DIR, "fig3_nist_pvalues.pdf"), bbox_inches="tight")
@@ -153,6 +157,6 @@ def make_fig3_nist() -> None:
 
 if __name__ == "__main__":
     make_fig1_throughput()
-    make_fig2_attacks_and_xdp()
+    make_fig2_attacks_and_hw()
     make_fig3_nist()
     print("Generated fig1, fig2, fig3 (PDF + PNG) in", OUT_DIR)

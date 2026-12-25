@@ -19,19 +19,14 @@ Synthesizable Verilog core (`bdt_arx.v`) and 250 MHz testbench (`tb_bdt_arx.v`) 
 | **`BDT-ARX-Fast` (FPGA iterative, R=4 @ 250 MHz)** | **`~3,500 MB/s` (28 Gbps)** | Analytical (`56 B / 4 cycles * 250 MHz`) |
 | **`BDT-ARX-Fast` (FPGA 4-stage pipeline @ 250 MHz)** | **`~14,000 MB/s` (112 Gbps)** | Analytical (`56 B / 1 cycle * 250 MHz`) |
 
-## Verified Yosys 0.52 Xilinx 7-Series Synthesis (`bdt_arx_v2_core`, `ROUNDS=16`, `NUMS_RC[0..19]` Fixed)
-Synthesized in GitHub Actions CI (run `51744571102`, `CHECK`: 0 problems, 2.85s CPU, 179.08 MB RAM) via:
-```bash
-yosys -p "read_verilog hw/bdt_arx_v2.v; synth_xilinx -top bdt_arx_v2_core -flatten; stat"
-```
-- **Estimated Logic Cells (LCs):** `4,529`
-- **Total LUTs (`LUT1`–`LUT6`):** `5,452` (`LUT6`: `2,212`, `LUT5`: `903`, `LUT4`: `631`, `LUT3`: `783`, `LUT2`: `749`, `LUT1`: `174`)
-- **Flip-Flops (`FDCE`):** `1,031` | **Total latency:** `ROUNDS + 1` cycles (`17` at `R=16`, `21` at `R=20`)
-- **Carry Chains (`CARRY4`):** `82`
-- **Wide Muxes:** `750 MUXF7`, `221 MUXF8`
-- **Inverters (`INV`):** `1,032`
-- **I/O Buffers:** `771 IBUF`, `513 OBUF`, `1 BUFG` (raw top-level ports; add AXI/streaming wrapper for small FPGAs)
-- **Memories / BRAM Bits:** `0` (`0` bits)
-- **Total Cells:** `9,854` (`4,074` wires, `16,918` wire bits)
+## Verified Yosys 0.52 Xilinx 7-Series Synthesis (`ROUNDS=16`, CI Run `51746006000`)
+| Module | Est. LCs | Total LUTs | `FDCE` FFs | `CARRY4` | `MUXF7 / F8` | I/O Pins | BRAM / DSP |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `bdt_arx_v2_core` (`hw/bdt_arx_v2.v`, weak keys) | `4,529` | `5,452` | `1,031` | `82` | `750 / 221` | `1,284` | `0 / 0` |
+| `bdt_arx_v3_core` (`hw/bdt_arx_v3.v`) | — | `3,938` | `1,033` | `66` | `1,263 / 559` | `1,284` | `0 / 0` |
+| **`bdt_arx_v3_stream` (`hw/bdt_arx_v3.v`, 64-bit bus)** | **`2,550`** | **`2,873`** | **`1,804`** | **`67`** | **`369 / 0`** | **`135`** | **`0 / 0`** |
 
-*Note: Resource counts above are real post-synthesis Yosys measurements. FPGA/ASIC throughput rows below are analytical clock-rate estimates pending place-and-route static timing analysis. Simulate `bdt_arx.v` with `iverilog -o sim bdt_arx.v tb_bdt_arx.v && vvp sim`.*
+- `bdt_arx_v3_stream` slashes total LUTs by **47.3%** (`5,452 -> 2,873`), removes **100%** of `MUXF8` primitives, and cuts top-level pins by **89.5%** (`1,284 -> 135`: `70 IBUF + 65 OBUF`), fitting small Artix-7 devices.
+- Core latency: `ROUNDS + 1` cycles (`17` at `R=16`, `21` at `R=20`). Streaming wrapper adds `4` key-load + `8` block-load + `8` output-read cycles (`64`-bit bus).
+
+*Note: Resource counts above are real post-synthesis Yosys 0.52 measurements (`CHECK`: 0 problems). FPGA/ASIC throughput rows below are analytical clock-rate estimates pending place-and-route static timing analysis.*

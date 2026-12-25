@@ -160,8 +160,21 @@ All **8 tests / 9 `p`-values** pass (`p >= 0.01`): Monobit (`0.9299`), Block Fre
 ### 4.9 Known Full-Round Weak-Key Break (`BDT-ARX v0.2`, Found by 64-bit Z3)
 For all **`2^240` keys** satisfying `K_i == 0 (mod 16)` for `i = 0..3`, `(rk0 ^ rc) mod 16 = 0` for every round `r`, permanently fixing `FACE_CYCLES[0] = [0,1,3,2]` and decoupling `{w0..w3}` from `{w4..w7}` with **probability 1 for all `R`** (verified `1,000/1,000` at `R=20` for `K_zero`, `200/200` on random upper-60-bit weak keys, plus `1,000/1,000` for the `R=4` trail `dw1 = 2^63`).
 
-### 4.10 Verified Yosys 0.52 Xilinx 7-Series Synthesis (`hw/bdt_arx_v2.v`, Fixed `RC[16..19]`)
-Synthesized in GitHub Actions CI (run `51744571102`, `CHECK`: 0 problems): `bdt_arx_v2_core` (`ROUNDS=16`, latency `R+1 = 17` cycles, 512-bit state, 256-bit key) uses **`4,529` estimated LCs**, **`5,452` LUTs** (`LUT6=2,212`, `LUT5=903`, `LUT4=631`, `LUT3=783`, `LUT2=749`, `LUT1=174`), **`1,031` `FDCE` flip-flops**, **`82` `CARRY4`**, `750 MUXF7`, `221 MUXF8`, `1,032 INV`, `771 IBUF`, `513 OBUF`, `1 BUFG`, and **`0` memories / BRAM bits** (`9,854` total cells).
+### 4.10 Verified Yosys 0.52 Xilinx 7-Series Synthesis (`ROUNDS=16`, CI Run `51746006000`)
+| Module | Est. LCs | Total LUTs | `FDCE` FFs | `CARRY4` | `MUXF7 / F8` | I/O Pins | BRAM / DSP |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `bdt_arx_v2_core` (`hw/bdt_arx_v2.v`) | `4,529` | `5,452` | `1,031` | `82` | `750 / 221` | `1,284` | `0 / 0` |
+| `bdt_arx_v3_core` (`hw/bdt_arx_v3.v`) | — | `3,938` | `1,033` | `66` | `1,263 / 559` | `1,284` | `0 / 0` |
+| **`bdt_arx_v3_stream` (`hw/bdt_arx_v3.v`, 64-bit bus)** | **`2,550`** | **`2,873`** | **`1,804`** | **`67`** | **`369 / 0`** | **`135`** | **`0 / 0`** |
+
+### 4.11 `BDT-ARX v0.3` (Hardened Revision — Zero Weak Keys)
+Replaces the single key-dependent 4-cycle twist with deterministic alternating full-cube cross-half double-twists (`M0 -> M1 -> M2`, period `3`) plus zero-gate even-lane rotations `ROTS2 = (7, 19, 31, 41)`:
+- **Weak-key immunity (`R=12`, former `2^240` class):** **`0/1,000` decoupled** (vs. `1,000/1,000` in `v0.2`).
+- **Invertibility (`R=8, 12, 16`):** `10,000/10,000` random pairs each — **PASS**.
+- **Exact 64-bit Z3 (`ALL 2^256` keys):** `R=1: 0`, **`R=2: 1`** (eliminated `v0.2`'s probability-1 2-round trail); scaled 16-bit Z3: `R=1: 0, R=2: 1, R=3: 1, R=4: 3`.
+- **Unified 7-trial Rust benchmark (`bdt_arx_v3.rs`):** `BDT-ARX-16 v0.3` 4-way: **`900.34 MB/s`** `[755.17, 915.02]` reg / **`543.81 MB/s`** `[511.27, 571.45]` 1 MiB CTR (vs. scalar `ChaCha20`: `521.82` / `385.16 MB/s`). `BDT-ARX-12 v0.3` 4-way: `1,151.60` reg / `627.07` CTR.
+- **16-key strengthened attacks (`R=16`, recommended default):** `MK-Diff=0.0028`, `RK-MSB=0.0039`, `RK-Cancel=0.0041`, `Rot(<<<1)=0.0035`, `Lin(50K)=0.0160`, **`MK-Cube=0.25(1) / 0.25(2)`** (exact ideal `64/256 = 0.25`).
+- **NIST SP 800-22 subset (`1,000,000` live `BDT-ARX-16 v0.3` bits, `formal_analysis/nist_v3.py`):** **ALL 8 tests / 9 `p`-values PASS** (`0.1768–0.9959`).
 
 ---
 

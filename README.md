@@ -2,17 +2,16 @@
 
 Constant-time, lookup-table-free symmetric cryptographic primitives built on cubic (`2x2x2`–`5x5x5`) permutation routing paired with ARX and finite-field (`GF(2^8)` / `Z_257`) arithmetic.
 
-> **Security Warning (Known Break):** Exact 64-bit Z3 self-audit discovered a **full-round weak-key break on `BDT-ARX v0.2`**: all `2^240` keys with `K_i == 0 (mod 16)` decouple lanes `{0..3}` and `{4..7}` permanently with probability `1`. Experimental research artifact only — do **not** use for production secrets. See [`SECURITY.md`](SECURITY.md) and [`paper/bdt_arx.pdf`](paper/bdt_arx.pdf).
+> **Security Warning:** `BDT-ARX v0.2` has a **known full-round weak-key break** (`2^240` keys with `K_i == 0 mod 16`). **`BDT-ARX v0.3`** eliminates this break (`0/1,000` decoupled) using deterministic cross-half double-twists + dual rotations, and is still an **experimental, unaudited** research primitive — do **not** use for production secrets. See [`SECURITY.md`](SECURITY.md) and [`paper/bdt_arx.pdf`](paper/bdt_arx.pdf).
 
-## Headline Results (Pure Scalar Rust, Same CPU, No SIMD / No AES-NI / No Tables)
-| Cipher | Block | Throughput | Diff (`100K`) | Linear (`50K`) | Rel-Key (`50K`) | Integral (`4/8b`) |
-|---|---:|---:|---|---|---|---|
-| `AES-256` (CT, no AES-NI) | 16 B | `0.81 MB/s` | - | - | - | - |
-| `ChaCha20` (20 r, no SIMD) | 64 B | `510.89 MB/s` | pass | pass | pass | pass |
-| **`BDT-ARX-20`** (`R=20`) | 64 B | **`552.25 MB/s`** | `0.5000 / 0.0053` | `0.0142` | `0.0061` | `0/64, 0/64` |
-| **`BDT-ARX-16`** (`R=16`, v0.1 scalar) | 64 B | **`674.46 MB/s`** | `0.5000 / 0.0055` | `0.0132` | `0.0066` | `0/64, 0/64` |
-| **`BDT-ARX-16 v0.2`** (NUMS 256b, 4-way ILP) | 64 B | **`1,148.76 MB/s`** | `0.5000 / 0.0067` | `0.0149` | `0.0066` | `0/1` (pass) |
-| **`BDT-ARX-20 v0.2`** (NUMS 256b, 4-way ILP) | 64 B | **`871.97 MB/s`** | `0.5001 / 0.0049` | `0.0143` | `0.0067` | `0/1` (pass) |
+## Headline Results (Pure Portable Rust, Same Machine, No SIMD / No AES-NI / No Tables)
+| Cipher | Block | Reg Med MB/s | 1 MiB CTR MB/s | Weak Keys | 16-Key Attacks (`R=16`) |
+|---|---:|---:|---:|---|---|
+| `AES-256` (CT, no AES-NI) | 16 B | `0.81` | — | — | — |
+| `ChaCha20` (20 r, no SIMD) | 64 B | `521.82` | `385.16` | none | pass |
+| `BDT-ARX-16 v0.2` (4-way) | 64 B | `1,176.72` | `588.63` | **`2^240` BROKEN** | pass (non-weak) |
+| **`BDT-ARX-12 v0.3`** (4-way) | 64 B | **`1,151.60`** | **`627.07`** | **none** | biased (`0.0591`) |
+| **`BDT-ARX-16 v0.3`** (4-way, default) | 64 B | **`900.34`** | **`543.81`** | **none** | **PASS (all 6, cube `0.25/0.25`)** |
 
 See [`SPECIFICATION.md`](SPECIFICATION.md) for the complete OpenSSL (`AES-256-GCM`, `ChaCha20-Poly1305`), C99, Python, and analytical FPGA comparison tables.
 
@@ -44,8 +43,12 @@ See [`SPECIFICATION.md`](SPECIFICATION.md) for the complete OpenSSL (`AES-256-GC
 | `formal_analysis/nist_sp800_22_extended.py` | NIST SP 800-22 subset (**8 tests / 9 p-values PASS**) on `1,000,000` live `BDT-ARX-16 v0.2` bits |
 | `rust_port/src/bin/unified_bench.rs` | Single-binary 7-trial benchmark (`BDT-ARX-16 v0.2`: `1,143.44 MB/s` reg, `588.63 MB/s` 1 MiB CTR XOR) |
 | `rust_port/src/bin/cryptanalysis_v2_strong.rs` | 16-key `MK-Diff`, `RK-MSB`, `RK-Cancel`, `Rot(<<<1)`, `MK-Cube`, invertibility & KAT vectors |
-| `hw/bdt_arx.v` / `hw/bdt_arx_v2.v` | Synthesizable Verilog-2001 cores (`bdt_arx_v2_core`: Yosys 0.52 = `4,529` LCs, `5,452` LUTs, `1,031` FFs, `0` BRAMs) |
-| `paper/bdt_arx.tex` / `paper/bdt_arx.pdf` | Revised self-audit preprint (unified bench, KATs, 16-key attacks, weak-key break, Yosys synthesis) |
+| `rust_port/src/bin/bdt_arx_v3.rs` | **`BDT-ARX v0.3`** (zero weak keys, cross-half double-twists, dual rotations, KATs, 7-trial bench, 16-key attacks) |
+| `formal_analysis/z3_v3_64bit.py` | Exact 64-bit & 16-bit Z3 audit + Python KAT cross-check for `v0.3` (`R=2: min_weight = 1` for all `2^256` keys) |
+| `formal_analysis/nist_v3.py` | NIST SP 800-22 subset (**8 tests / 9 p-values PASS**) on `1,000,000` live `BDT-ARX-16 v0.3` bits |
+| `hw/bdt_arx_v3.v` | `v0.3` core + 64-bit streaming wrapper (**`2,550` LCs, `2,873` LUTs, `135` pins, `0` BRAMs, `0` `MUXF8`**) |
+| `hw/bdt_arx.v` / `hw/bdt_arx_v2.v` | Earlier cores (`v0.2`: `4,529` LCs, `5,452` LUTs, `1,284` pins) |
+| `paper/bdt_arx.tex` / `paper/bdt_arx.pdf` | Preprint covering `v0.2` audit, `2^240` weak-key break, **`v0.3` fix**, Z3 proofs, and Yosys synthesis |
 
 ## Reproducing Everything
 ```bash
