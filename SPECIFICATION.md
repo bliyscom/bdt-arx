@@ -180,6 +180,19 @@ Replaces the single key-dependent 4-cycle twist with deterministic alternating f
   - Linear `xlp+` (`-log2|corr|`): `R=1: 0.0` (OPT), `R=2: 0.0` (OPT), `R=3: 1.0` (OPT for `phase=0,1`; **`0.0` for `phase=2`!**), `R=4: UB<=2.0`; sub-additive proof **`OPT_lin(R) >= floor(R/3)`** (`R=8: >=2, R=12: >=4, R=16: >=5`).
 - **Real Lattice ECP5-85F Place-and-Route (`nextpnr-ecp5`, CI Run `51747270400`):** **`F_max = 89.33 MHz`** (`3.62 ns` logic + `7.58 ns` routing = `11.20 ns`), `4,930/83,640` `TRELLIS_COMB` (`5.9%`), `1,804` `TRELLIS_FF` (`2.2%`), `135` `TRELLIS_IO` (`37.0%`), `0` BRAMs, `0` DSPs -> **`336.3 MB/s` (`2.69 Gbps`)** core-only / **`173.2 MB/s` (`1.39 Gbps`)** full 64-bit streaming bus.
 
+### 4.12 `BDT-ARX v0.4` (Latest Flagship — Zero-Mux Hamiltonian 8-Cycle + 2-Operand ARX)
+Replaces `v0.3`'s 3-mode twist + 3-operand adder with fixed single Hamiltonian 8-cycle `dst[(i + 5) % 8] = src[i]` (orbit `[0,5,2,7,4,1,6,3]`, crosses halves and flips parity on all 8/8 edges) and XOR-key injection `w[2p] = (w[2p] ^ rk_p) + w[2p+1]`:
+- **Invertibility (`R=12,16,20`):** `10,000/10,000` PASS | **Weak-key immunity:** `0/1,000` decoupled | **KATs:** Python/Rust bit-for-bit.
+- **Rust 7-trial median (`bdt_arx_v4.rs`):** `BDT-ARX-16 v0.4`: **`961.57 MB/s`** scalar, **`1,278.57 MB/s`** 4-way reg (`2.52×` scalar `ChaCha20`), **`585.74 MB/s`** 1 MiB CTR (`1.52×`). `BDT-ARX-20 v0.4`: `777.34` scalar, **`1,049.88`** 4-way reg, `474.80` CTR.
+- **16-key attacks (`R=16`):** `MK-Diff=0.0024`, `RK-MSB=0.0038`, `RK-Cancel=0.0033`, `Rot=0.0041`, `Lin=0.0149`, `MK-Cube=0.12(1)/0.25(1)`.
+- **NIST SP 800-22 (`10^6` live `BDT-ARX-16 v0.4` bits):** **ALL 8 tests / 9 `p`-values PASS** (`0.1963–0.7898`).
+- **Exact 64-bit HiGHS MILP (`milp_v4.py`, period `1`, all `2^256` keys):** `DIFF`: `R=1: 0, R=2: 1.0 (OPT), R=3: UB<=3, R=4: UB<=3, R=6: UB<=5` (`>= floor(R/2)`); `LIN`: `R=1: 0, R=2: 0,` **`R=3: 1.0 (OPT in 0.71s, zero holes!)`**, `R=4: UB<=3` (`>= floor(R/3)`).
+- **Xilinx 7-series Yosys 0.52 (`bdt_arx_v4_stream`, CI `51749395016`):** **`2,060` LUTs (`-62.2%` vs. `v0.2`)**, **`0` `MUXF7`**, **`0` `MUXF8`**, `1,802` `FDCE`, `131` `CARRY4`, `135` pins, `0` BRAM/DSP.
+- **Head-to-head Lattice ECP5-85F P&R (`nextpnr-ecp5`, CI `51749395016`):**
+  - `bdt_arx_v4_stream`: **`2,891` `COMB`**, **`96.37 MHz`** (`4.06+6.32 ns`), **`362.8 MB/s` (`2.90 Gbps`)** core / `186.9 MB/s` stream (**`125.5 MB/s/kLUT`**)
+  - `ref_chacha20_stream`: `3,515` `COMB`, `63.05 MHz` (`6.27+9.60 ns`), `192.2 MB/s` (`1.54 Gbps`) core / `109.1 MB/s` stream (`54.7 MB/s/kLUT`)
+  - `ref_ascon128_stream`: `2,046` `COMB`, `219.93 MHz` (`1.25+3.29 ns`), `676.7 MB/s` (`5.41 Gbps`) core / `382.5 MB/s` stream (`330.7 MB/s/kLUT`)
+
 ---
 
 ## 5. Open Reduced-Round Cryptanalysis Challenge

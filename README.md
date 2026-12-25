@@ -2,16 +2,16 @@
 
 Constant-time, lookup-table-free symmetric cryptographic primitives built on cubic (`2x2x2`–`5x5x5`) permutation routing paired with ARX and finite-field (`GF(2^8)` / `Z_257`) arithmetic.
 
-> **Security Warning:** `BDT-ARX v0.2` has a **known full-round weak-key break** (`2^240` keys with `K_i == 0 mod 16`). **`BDT-ARX v0.3`** eliminates this break (`0/1,000` decoupled) using deterministic cross-half double-twists + dual rotations, and is still an **experimental, unaudited** research primitive — do **not** use for production secrets. See [`SECURITY.md`](SECURITY.md) and [`paper/bdt_arx.pdf`](paper/bdt_arx.pdf).
+> **Security Status:** `BDT-ARX v0.2` has a **known `2^240` weak-key break**. **`BDT-ARX v0.4`** (Hamiltonian 8-cycle `i -> (i+5) mod 8` + 2-operand `XOR`-key ARX) eliminates both the weak-key class and `v0.3`'s 3-round linear hole, beats `ChaCha20` on both pure Rust CPU and Lattice ECP5-85F FPGA, and remains an **experimental, unaudited** research primitive — do **not** use for production secrets. See [`SECURITY.md`](SECURITY.md) and [`paper/bdt_arx.pdf`](paper/bdt_arx.pdf).
 
-## Headline Results (Pure Portable Rust, Same Machine, No SIMD / No AES-NI / No Tables)
-| Cipher | Block | Reg Med MB/s | 1 MiB CTR MB/s | Weak Keys | 16-Key Attacks (`R=16`) |
-|---|---:|---:|---:|---|---|
-| `AES-256` (CT, no AES-NI) | 16 B | `0.81` | — | — | — |
-| `ChaCha20` (20 r, no SIMD) | 64 B | `521.82` | `385.16` | none | pass |
-| `BDT-ARX-16 v0.2` (4-way) | 64 B | `1,176.72` | `588.63` | **`2^240` BROKEN** | pass (non-weak) |
-| **`BDT-ARX-12 v0.3`** (4-way) | 64 B | **`1,151.60`** | **`627.07`** | **none** | biased (`0.0591`) |
-| **`BDT-ARX-16 v0.3`** (4-way, default) | 64 B | **`900.34`** | **`543.81`** | **none** | **PASS (all 6, cube `0.25/0.25`)** |
+## Headline Results (Same CPU / Same Lattice ECP5-85F FPGA Flow)
+| Cipher | Rust Reg MB/s | Rust CTR MB/s | ECP5 `COMB` | ECP5 `F_max` | ECP5 Core MB/s | Weak Keys |
+|---|---:|---:|---:|---:|---:|---|
+| `ChaCha20` (ref) | `507.36` | `386.36` | `3,515` | `63.05 MHz` | `192.2` | none |
+| `Ascon-128` (`p^12`, 40B) | — | — | `2,046` | `219.93 MHz` | `676.7` | none |
+| `BDT-ARX-16 v0.3` | `900.34` | `543.81` | `4,930` | `89.33 MHz` | `336.3` | none |
+| **`BDT-ARX-16 v0.4`** | **`1,278.57`** | **`585.74`** | **`2,891`** | **`96.37 MHz`** | **`362.8`** | **none (`0/1,000`)** |
+| **`BDT-ARX-20 v0.4`** | **`1,049.88`** | **`474.80`** | — | — | — | **none (`0/1,000`)** |
 
 See [`SPECIFICATION.md`](SPECIFICATION.md) for the complete OpenSSL (`AES-256-GCM`, `ChaCha20-Poly1305`), C99, Python, and analytical FPGA comparison tables.
 
@@ -43,7 +43,11 @@ See [`SPECIFICATION.md`](SPECIFICATION.md) for the complete OpenSSL (`AES-256-GC
 | `formal_analysis/nist_sp800_22_extended.py` | NIST SP 800-22 subset (**8 tests / 9 p-values PASS**) on `1,000,000` live `BDT-ARX-16 v0.2` bits |
 | `rust_port/src/bin/unified_bench.rs` | Single-binary 7-trial benchmark (`BDT-ARX-16 v0.2`: `1,143.44 MB/s` reg, `588.63 MB/s` 1 MiB CTR XOR) |
 | `rust_port/src/bin/cryptanalysis_v2_strong.rs` | 16-key `MK-Diff`, `RK-MSB`, `RK-Cancel`, `Rot(<<<1)`, `MK-Cube`, invertibility & KAT vectors |
-| `rust_port/src/bin/bdt_arx_v3.rs` | **`BDT-ARX v0.3`** (zero weak keys, cross-half double-twists, dual rotations, KATs, 7-trial bench, 16-key attacks) |
+| `rust_port/src/bin/bdt_arx_v4.rs` | **`BDT-ARX v0.4`** (Hamiltonian 8-cycle, 2-operand ARX, `1,278.57 MB/s` 4-way, KATs, 16-key attacks) |
+| `formal_analysis/milp_v4.py` | Exact 64-bit HiGHS MILP `v0.4` (`LIN OPT(3)=1` all rounds) + Python KAT check + NIST (`8/8` PASS) |
+| `hw/bdt_arx_v4.v` | **`v0.4` streaming core** (Xilinx: **`2,060` LUTs, `0` `MUXF7/8`**; ECP5: **`96.37 MHz`, `362.8 MB/s`**) |
+| `hw/ref_chacha20.v` / `hw/ref_ascon128.v` | Reference RTL cores for apples-to-apples Lattice ECP5-85F `nextpnr-ecp5` comparison |
+| `rust_port/src/bin/bdt_arx_v3.rs` | `BDT-ARX v0.3` (zero weak keys, cross-half double-twists, dual rotations, KATs, 7-trial bench, 16-key attacks) |
 | `formal_analysis/z3_v3_64bit.py` | Exact 64-bit & 16-bit Z3 audit + Python KAT cross-check for `v0.3` (`R=2: min_weight = 1` for all `2^256` keys) |
 | `formal_analysis/nist_v3.py` | NIST SP 800-22 subset (**8 tests / 9 p-values PASS**) on `1,000,000` live `BDT-ARX-16 v0.3` bits |
 | `formal_analysis/milp_diff_linear_v3.py` | HiGHS MILP exact 64-bit differential & Schulte-Geers linear bounds (`R=1..16`, brute-force self-tested) |

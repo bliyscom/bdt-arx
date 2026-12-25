@@ -27,14 +27,14 @@
 
 \newtheorem{proposition}{Proposition}
 
-\title{\textbf{BDT-ARX: Constant-Time, Lookup-Table-Free Symmetric Primitives\\via Cubic Permutation Routing\\{\large (v0.2 Self-Audit, $2^{240}$ Weak-Key Break, and Hardened v0.3 Redesign)}}}
+\title{\textbf{BDT-ARX: Constant-Time, Lookup-Table-Free Symmetric Primitives\\via Cubic Permutation Routing\\{\large (Evolution from v0.2 Weak-Key Break to Zero-Mux Hamiltonian v0.4)}}}
 \author{
   Babey Dimla Tonny\\
   \small Center of Excellence in Eco-informatics, School of Science\\
   \small Walailak University, Nakhon Si Thammarat, Thailand\\
   \small \texttt{https://github.com/bliyscom/bdt-arx}
 }
-\date{Research Preprint --- Draft v0.3 (December 2026)}
+\date{Research Preprint --- Draft v0.4 (December 2026)}
 
 \begin{document}
 \maketitle
@@ -42,7 +42,7 @@
 \begin{abstract}
 We present and critically audit \textbf{BDT-ARX v0.2}, an experimental constant-time, lookup-table-free 512-bit symmetric block cipher (256-bit key) whose diffusion layer uses exact reversible 4-cycle permutations of the 8 vertices of a $2\times 2\times 2$ cube, paired with four parallel 64-bit Add--Rotate--Xor (ARX) half-rounds and SHA-256-style Nothing-Up-My-Sleeve (NUMS) round constants. To provide transparent, reproducible baselines, we evaluate \texttt{BDT-ARX v0.2} inside a \emph{single unified benchmark binary} (7 timed trials, reporting median and min--max range) against pure scalar Rust \texttt{AES-256} (constant-time), \texttt{ChaCha20}, and \texttt{ChaCha8}. At $R=16$ rounds with 4-way interleaving (zero hand-written assembly, zero lookup tables), \texttt{BDT-ARX-16 v0.2} achieves a median \textbf{1,143.44\,MB/s} in registers ($[1{,}074.20, 1{,}197.82]$; $2.16\times$ scalar \texttt{ChaCha20} at 529.78\,MB/s) and \textbf{588.63\,MB/s} in real 1\,MiB CTR XOR encryption with Davies--Meyer feedforward ($1.51\times$ scalar \texttt{ChaCha20} CTR at 389.50\,MB/s).
 
-We subject the design to a strengthened 16-key empirical attack battery (multi-key differential, MSB related-key, cancelling MSB related-key, rotational cryptanalysis, and multi-key integral cubes), an 8-test (9 $p$-value) NIST SP~800-22 subset on $10^6$ live bits, exact 64-bit and scaled 16-bit Z3 SMT differential search, and Xilinx 7-series synthesis via Yosys~0.52. Crucially, our \textbf{exact 64-bit Z3 audit discovers a real full-round weak-key break in \texttt{BDT-ARX v0.2}}: for all $2^{240}$ keys whose four 64-bit words satisfy $K_i \equiv 0 \pmod{16}$, the twist index $(rk_{r,0}\oplus \mathrm{RC}_r)\bmod 16$ vanishes identically across every round, permanently decoupling lanes $\{0,1,2,3\}$ from $\{4,5,6,7\}$ with probability~$1$ for \emph{all}~$R$ (verified empirically $1{,}000/1{,}000$ at $R=20$, alongside a probability-1 4-round trail). We release exact cross-verified Python/Rust Known-Answer Test (KAT) vectors for both \texttt{v0.2} and \texttt{v0.3}. Finally, we design, implement, and verify \textbf{\texttt{BDT-ARX v0.3}}, which replaces the single key-dependent 4-cycle twist with deterministic alternating cross-half full-cube double-twists ($M_0 \to M_1 \to M_2$) and zero-gate even-lane rotations $(7,19,31,41)$. \texttt{BDT-ARX-16 v0.3} \textbf{eliminates the weak-key break completely} ($0/1{,}000$ decoupled), lifts the exact 64-bit Z3 2-round bound from $0$ to $1$ uniformly across \emph{all} $2^{256}$ keys, reaches \textbf{900.34\,MB/s} in registers and \textbf{543.81\,MB/s} in 1\,MiB CTR XOR ($1.73\times$ / $1.41\times$ scalar \texttt{ChaCha20}), clears all 16-key attacks at $R=16$ (cube mean $0.25/0.25$, exact ideal), passes 8/8 NIST SP~800-22 tests (9 $p$-values), and synthesizes via Yosys~0.52 with a 64-bit streaming wrapper (\texttt{bdt\_arx\_v3\_stream}) at \textbf{2,550 LCs, 2,873 LUTs ($-47.3\%$), 0 \texttt{MUXF8}, 135 I/O pins ($-89.5\%$), and 0 BRAMs/DSPs}. We complement Z3 with exact 64-bit HiGHS MILP differential and Schulte-Geers linear models through $R=16$ (proving diff $\mathrm{OPT}(2)=1$ across all phases, lin $\mathrm{OPT}(3)=1$ at phases $0,1$, sub-additive bounds $\ge 8$ diff / $\ge 5$ lin at $R=16$, and exposing a $R=6$ differential trail $\le 7$ plus a 3-round phase-2 linear trail of weight $0$) and perform real \textbf{Lattice ECP5-85F place-and-route} via \texttt{nextpnr-ecp5}, measuring \textbf{$F_{\max}=89.33$\,MHz} ($3.62$\,ns logic + $7.58$\,ns routing; \textbf{336.3\,MB/s} core / \textbf{173.2\,MB/s} streaming, 0 BRAMs/DSPs). \textbf{BDT-ARX remains an unaudited research artifact, \emph{not} for production deployment.}
+We subject the design to a strengthened 16-key empirical attack battery (multi-key differential, MSB related-key, cancelling MSB related-key, rotational cryptanalysis, and multi-key integral cubes), an 8-test (9 $p$-value) NIST SP~800-22 subset on $10^6$ live bits, exact 64-bit and scaled 16-bit Z3 SMT differential search, and Xilinx 7-series synthesis via Yosys~0.52. Crucially, our \textbf{exact 64-bit Z3 audit discovers a real full-round weak-key break in \texttt{BDT-ARX v0.2}}: for all $2^{240}$ keys whose four 64-bit words satisfy $K_i \equiv 0 \pmod{16}$, the twist index $(rk_{r,0}\oplus \mathrm{RC}_r)\bmod 16$ vanishes identically across every round, permanently decoupling lanes $\{0,1,2,3\}$ from $\{4,5,6,7\}$ with probability~$1$ for \emph{all}~$R$ (verified empirically $1{,}000/1{,}000$ at $R=20$, alongside a probability-1 4-round trail). We release exact cross-verified Python/Rust Known-Answer Test (KAT) vectors for both \texttt{v0.2} and \texttt{v0.3}. Finally, we design, implement, and verify \textbf{\texttt{BDT-ARX v0.3}}, which replaces the single key-dependent 4-cycle twist with deterministic alternating cross-half full-cube double-twists ($M_0 \to M_1 \to M_2$) and zero-gate even-lane rotations $(7,19,31,41)$. \texttt{BDT-ARX-16 v0.3} \textbf{eliminates the weak-key break completely} ($0/1{,}000$ decoupled), lifts the exact 64-bit Z3 2-round bound from $0$ to $1$ uniformly across \emph{all} $2^{256}$ keys, reaches \textbf{900.34\,MB/s} in registers and \textbf{543.81\,MB/s} in 1\,MiB CTR XOR ($1.73\times$ / $1.41\times$ scalar \texttt{ChaCha20}), clears all 16-key attacks at $R=16$ (cube mean $0.25/0.25$, exact ideal), passes 8/8 NIST SP~800-22 tests (9 $p$-values), and synthesizes via Yosys~0.52 with a 64-bit streaming wrapper (\texttt{bdt\_arx\_v3\_stream}) at \textbf{2,550 LCs, 2,873 LUTs ($-47.3\%$), 0 \texttt{MUXF8}, 135 I/O pins ($-89.5\%$), and 0 BRAMs/DSPs}. We complement Z3 with exact 64-bit HiGHS MILP differential and Schulte-Geers linear models and real Lattice ECP5-85F place-and-route via \texttt{nextpnr-ecp5}. Building on our \texttt{v0.2} weak-key finding and \texttt{v0.3} fix, we introduce \textbf{\texttt{BDT-ARX v0.4}}, which uses a single fixed Hamiltonian 8-cycle permutation ($i \mapsto (i+5)\bmod 8$, crossing cube halves and flipping ARX parity on all 8/8 edges) with XOR-key injection before a 2-operand adder. \texttt{BDT-ARX-16 v0.4} eliminates \texttt{v0.3}'s 3-round phase-2 linear hole (proving $\mathrm{OPT}_{\text{lin}}(3)=1$ uniformly in 0.71\,s), achieves \textbf{1,278.57\,MB/s} 4-way reg (\textbf{2.52$\times$} scalar \texttt{ChaCha20}) and \textbf{585.74\,MB/s} 1\,MiB CTR, cuts Xilinx 7-series LUTs by \textbf{62.2\%} vs.\ \texttt{v0.2} (2,060 LUTs, \textbf{0 \texttt{MUXF7/F8}}, 0 BRAMs/DSPs), and \textbf{beats reference \texttt{ChaCha20} head-to-head on Lattice ECP5-85F} (\textbf{96.37\,MHz} vs.\ 63.05\,MHz, \textbf{362.8 vs.\ 192.2\,MB/s}, \textbf{$-17.8\%$} LUTs, \textbf{2.30$\times$ MB/s/kLUT}), while honestly reporting carry-free \texttt{Ascon-128} (219.93\,MHz, 676.7\,MB/s) as the FPGA leader. \textbf{BDT-ARX remains an unaudited research artifact, \emph{not} for production deployment.}
 \end{abstract}
 
 \section{Introduction}
@@ -148,7 +148,7 @@ To eliminate cross-binary and thermal-drift bias, \texttt{rust\_port/src/bin/uni
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{fig1_throughput.pdf}
-  \caption{Unified single-binary pure Rust benchmark (7 timed trials, same thermal session, median with min--max error bars, log scale). Teal bars denote real 1\,MiB CTR buffer XOR encryption.}
+  \caption{Unified single-binary pure Rust benchmark (7 timed trials, same thermal session, median with min--max error bars) comparing \texttt{BDT-ARX v0.4} against scalar \texttt{ChaCha20} and \texttt{ChaCha8}. Teal bars denote real 1\,MiB CTR buffer XOR encryption.}
   \label{fig:throughput}
 \end{figure}
 
@@ -195,7 +195,7 @@ To remove single-key cherry-picking and single-trial cube noise (where 1 zero by
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{fig2_security_analysis.pdf}
-  \caption{(A) Strengthened 16-key empirical bias decay on \texttt{BDT-ARX v0.3} (zero weak keys): all attacks clear cleanly into the noise floor at $R=16$. (B) Real Yosys~0.52 Xilinx 7-series synthesis comparison showing total LUTs and wide muxes (\texttt{MUXF7}+\texttt{MUXF8}) across \texttt{v0.2\_core}, \texttt{v0.3\_core}, and the 64-bit streaming wrapper \texttt{v0.3\_stream} (0 BRAMs, 0 DSPs).}
+  \caption{(A) Strengthened 16-key empirical bias decay on \texttt{BDT-ARX v0.4} (zero weak keys): all attacks clear cleanly at $R=16$ and $R=20$. (B) Head-to-head real Lattice ECP5-85F place-and-route (\texttt{nextpnr-ecp5}, \texttt{CABGA381}, speed grade 8, 0 BRAMs/DSPs): core throughput and achieved $F_{\max}$.}
   \label{fig:security}
 \end{figure}
 
@@ -319,7 +319,7 @@ We evaluate $1{,}000{,}000$ live keystream bits from \texttt{bdt\_arx\_v2 --dump
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{fig3_nist_pvalues.pdf}
-  \caption{Observed $p$-values for the 8 implemented NIST SP~800-22 tests (9 $p$-values total) on $1{,}000{,}000$ live bits of \texttt{BDT-ARX-16 v0.2} (non-weak key) and \texttt{BDT-ARX-16 v0.3} (zero weak keys). All exceed $\alpha = 0.01$.}
+  \caption{Observed $p$-values for the 8 implemented NIST SP~800-22 tests (9 $p$-values total) on $1{,}000{,}000$ live bits of \texttt{BDT-ARX-16 v0.3} and \texttt{BDT-ARX-16 v0.4} (zero-mux Hamiltonian 8-cycle). All exceed $\alpha = 0.01$.}
   \label{fig:nist}
 \end{figure}
 
@@ -426,6 +426,40 @@ Table~\ref{tab:yosys} lists exact post-synthesis utilization for the fixed RTL. 
 \paragraph{Real Lattice ECP5-85F place-and-route timing (\texttt{nextpnr-ecp5}).}
 To replace analytical clock-rate estimates with real post-route static timing analysis, CI run \texttt{51747270400} compiles \texttt{bdt\_arx\_v3\_stream} (\texttt{ROUNDS=16}) through \texttt{yosys} (\texttt{synth\_ecp5}) and \texttt{nextpnr-ecp5} (\texttt{--85k --package CABGA381 --speed 8 --freq 50}). On real ECP5-85F silicon, the design achieves \textbf{$F_{\max} = 89.33$\,MHz} (critical path \textbf{11.20\,ns}: 3.62\,ns logic [32.3\%] + 7.58\,ns routing [67.7\%]), using \textbf{4,930 / 83,640} \texttt{TRELLIS\_COMB} (5.9\%), \textbf{1,804 / 83,640} \texttt{TRELLIS\_FF} (2.2\%), \textbf{135 / 365} \texttt{TRELLIS\_IO} (37.0\%), \textbf{0 / 208} \texttt{DP16KD} BRAMs, and \textbf{0 / 156} \texttt{MULT18X18D} DSPs. This yields measured post-route throughput of \textbf{336.3\,MB/s (2.69\,Gbps)} core-only (17 cycles/64\,B) and \textbf{173.2\,MB/s (1.39\,Gbps)} over the full 64-bit streaming bus (33 cycles/64\,B, key preloaded). Because 67.7\% of the critical path is routing across 64-bit carry chains and 512-bit permutation muxes, splitting the 3-operand adder into a 2-stage pipeline is the highest-leverage path toward 150--200+\,MHz on ECP5.
 
+\section{\texorpdfstring{\texttt{BDT-ARX v0.4}}{BDT-ARX v0.4}: Zero-Mux Hamiltonian 8-Cycle and Head-to-Head ECP5 Results}
+\label{sec:v4}
+Targeting the exact three bottlenecks exposed in \texttt{v0.3} (the 3-round phase-2 linear hole, the 3-operand adder carry chain, and residual 3:1 permutation muxes), we introduce \textbf{\texttt{BDT-ARX v0.4}} (\path{rust_port/src/bin/bdt_arx_v4.rs}, \path{formal_analysis/milp_v4.py}, \path{hw/bdt_arx_v4.v}):
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Single fixed Hamiltonian 8-cycle permutation ($i \mapsto (i+5)\bmod 8$, period 1):}
+  Orbit $[0,5,2,7,4,1,6,3]$ visits all 8 cube corners in one cycle, crosses cube halves $\{0..3\}\leftrightarrow\{4..7\}$ on \emph{all 8/8 edges}, flips even/odd ARX lane parity on \emph{all 8/8 edges}, and compiles to \textbf{zero gates and zero muxes} in silicon.
+  \item \textbf{2-operand ARX with XOR-key injection:} Replaces $w_{2p}\boxplus w_{2p+1}\boxplus rk_{r,p}$ with $(w_{2p}\oplus rk_{r,p})\boxplus w_{2p+1}$, folding the key XOR directly into the adder input LUTs to shorten carry-chain depth while preserving dual rotations $(13,29,43,53)$ and $(7,19,31,41)$.
+\end{enumerate}
+
+\paragraph{Verification, MILP, NIST, and unified software speed.}
+\texttt{BDT-ARX v0.4} passed $10{,}000$-pair invertibility ($R\in\{12,16,20\}$), showed \textbf{0/1,000 decoupled} on the former \texttt{v0.2} weak-key class, matched independent Python/Rust KAT vectors bit-for-bit (\texttt{KAT-1 R=16}: \texttt{04d849c988658f0f} $\dots$ \texttt{730800de3ae1da73}; full vectors in \path{bdt_arx_v4.rs}), and passed all \textbf{8 NIST SP~800-22 tests (9 $p$-values)} on $10^6$ live bits ($p\in[0.1963, 0.7898]$). In exact 64-bit HiGHS MILP (period~1, uniform across all $2^{256}$ keys), \textbf{$\mathrm{OPT}_{\text{lin}}(3)=1.0$ in 0.71\,s} ($10\times$ faster than \texttt{v0.3}, \emph{zero} weight-0 phase hole; $R=4$ $\mathrm{UB}=3.0$), and $\mathrm{OPT}_{\text{diff}}(2)=1.0$ in 0.80\,s ($R=4$ $\mathrm{UB}=3.0$, $R=6$ $\mathrm{UB}=5.0$, reinforcing $R\ge 16$). On the unified 7-trial Rust benchmark, \texttt{BDT-ARX-16 v0.4} hits \textbf{961.57\,MB/s} scalar, \textbf{1,278.57\,MB/s} 4-way reg (\textbf{2.52$\times$} scalar \texttt{ChaCha20}, $+42\%$ over \texttt{v0.3}), and \textbf{585.74\,MB/s} 1\,MiB CTR (\textbf{1.52$\times$} \texttt{ChaCha20} CTR), while clearing all 16-key attacks at $R=16$ (\texttt{MK-Diff=0.0024}, \texttt{RK-MSB=0.0038}, \texttt{RK-Cancel=0.0033}, \texttt{Rot=0.0041}, \texttt{Lin=0.0149}, \texttt{Cube=0.12(1)/0.25(1)}).
+
+\paragraph{Head-to-head Lattice ECP5-85F place-and-route (\texttt{v0.4} vs.\ \texttt{ChaCha20} vs.\ \texttt{Ascon-128}).}
+In GitHub Actions CI run \texttt{51749395016}, we compiled and placed-and-routed \texttt{bdt\_arx\_v4\_stream}, a reference RFC~8439 \texttt{ChaCha20} core (\path{hw/ref_chacha20.v}, 4 parallel QR/cycle, 21 cyc/64\,B), and a reference \texttt{Ascon-128} permutation (\path{hw/ref_ascon128.v}, $p^{12}$, 13 cyc/40\,B) on the \emph{exact same} Lattice ECP5-85F (\texttt{CABGA381}, speed grade 8) with matching 64-bit streaming wrappers. Table~\ref{tab:ecp5} summarizes the real post-route results. On Xilinx 7-series Yosys~0.52 synthesis, \texttt{bdt\_arx\_v4\_stream} drops to \textbf{2,060 LUTs} ($-62.2\%$ vs.\ \texttt{v0.2}) with \textbf{0 \texttt{MUXF7}}, \textbf{0 \texttt{MUXF8}}, 1,802 \texttt{FDCE}, 131 \texttt{CARRY4}, 135 pins, and \textbf{0 BRAMs/DSPs}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Head-to-head Lattice ECP5-85F place-and-route comparison (\texttt{nextpnr-ecp5}, \texttt{CABGA381}, speed grade 8, CI run \texttt{51749395016}; all cores use 0 BRAMs and 0 DSPs).}
+  \label{tab:ecp5}
+  \scriptsize\setlength{\tabcolsep}{2pt}
+  \begin{tabular}{@{}lrrrrrrrr@{}}
+    \toprule
+    \textbf{Streaming Core} & \textbf{Blk / Cyc} & \textbf{\texttt{COMB}} & \textbf{\texttt{FF}} & \textbf{Pins} & \textbf{$F_{\max}$} & \textbf{Crit.\ Path (L+R)} & \textbf{Core MB/s (Gbps)} & \textbf{MB/s/kLUT} \\
+    \midrule
+    \texttt{ref\_chacha20\_stream} & 64\,B / 21 & 3,515 & 1,802 & 135 & 63.05\,MHz & 6.27+9.60\,ns & 192.2 (1.54) & 54.7 \\
+    \texttt{bdt\_arx\_v3\_stream}   & 64\,B / 17 & 4,930 & 1,804 & 135 & 89.33\,MHz & 3.62+7.58\,ns & 336.3 (2.69) & 68.2 \\
+    \textbf{\texttt{bdt\_arx\_v4\_stream}} & \textbf{64\,B / 17} & \textbf{2,891} & \textbf{1,802} & \textbf{135} & \textbf{96.37\,MHz} & \textbf{4.06+6.32\,ns} & \textbf{362.8 (2.90)} & \textbf{125.5} \\
+    \texttt{ref\_ascon128\_stream} & 40\,B / 13 & 2,046 & 649   & 134 & 219.93\,MHz & 1.25+3.29\,ns & 676.7 (5.41) & 330.7 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:ecp5} defines \texttt{BDT-ARX v0.4}'s honest hardware niche: on the \emph{exact same} FPGA and toolflow, \textbf{\texttt{BDT-ARX-16 v0.4} beats \texttt{ChaCha20} by 1.53$\times$ $F_{\max}$, 1.89$\times$ core throughput (362.8 vs.\ 192.2\,MB/s), $-17.8\%$ LUTs (2,891 vs.\ 3,515), and 2.30$\times$ throughput-per-kLUT (125.5 vs.\ 54.7\,MB/s/kLUT)} (full 33-/37-cycle streaming bus: 186.9 vs.\ 109.1\,MB/s). Meanwhile, carry-free bitsliced \texttt{Ascon-128} decisively outperforms all ARX cores on FPGA (219.93\,MHz, 330.7\,MB/s/kLUT), confirming why modular-addition-free permutations dominate ultra-lightweight silicon.
+
 \section{Open Challenges, Limitations, and Explicit Non-Claims}
 \begin{enumerate}[leftmargin=1.5em]
   \item \textbf{Tightening $R=8\text{--}16$ MILP/SAT bounds and \texttt{v0.4}:} HiGHS established exact $\mathrm{OPT}_{\text{diff}}(2)=1$, $\mathrm{OPT}_{\text{lin}}(3)=1$ (phases $0,1$), sub-additive $R=16$ lower bounds ($\ge 8$ diff / $\ge 5$ lin), a weight-$\le 7$ 6-round differential trail, and a 3-round phase-2 linear trail of weight $0$. Closing the full $R=8\text{--}16$ gap requires multi-core commercial MILP (Gurobi/CPLEX) or dedicated Matsui/SAT solvers, plus hardening phase~2 in a future \texttt{v0.4}.
@@ -435,7 +469,7 @@ To replace analytical clock-rate estimates with real post-route static timing an
 \end{enumerate}
 
 \section{Conclusion}
-Subjecting \texttt{BDT-ARX v0.2} to top-tier adversarial scrutiny led to a full design-audit-redesign cycle. Exact 64-bit Z3 SMT verification exposed a genuine \textbf{probability-1, full-round decoupling break on $2^{240}$ weak keys} ($K_i \equiv 0 \pmod{16}$) alongside an RTL constant-table bug for $R>16$. Our hardened redesign, \textbf{\texttt{BDT-ARX-16 v0.3}}, eliminates the weak-key class completely (\texttt{0/1,000} decoupled, exact 64-bit Z3 $R=2$ bound raised from $0$ to $1$ across all $2^{256}$ keys), clears strengthened 16-key empirical attacks at $R=16$ (with exact ideal \texttt{0.25/0.25} cube mean) and 8/8 NIST SP~800-22 tests (9 $p$-values), delivers \textbf{900.34\,MB/s} in registers and \textbf{543.81\,MB/s} in 1\,MiB CTR XOR ($1.73\times$ / $1.41\times$ scalar \texttt{ChaCha20}), and cuts Xilinx 7-series FPGA LUTs by \textbf{47.3\%} (2,873 LUTs, 2,550 LCs, 0 \texttt{MUXF8}, 135 pins, 0 BRAMs/DSPs) with a 64-bit streaming wrapper. Exact 64-bit HiGHS MILP verified $\mathrm{OPT}_{\text{diff}}(2)=1$ (all phases), $\mathrm{OPT}_{\text{lin}}(3)=1$ (phases $0,1$), sub-additive $R=16$ lower bounds ($\ge 8$ diff / $\ge 5$ lin), a weight-$\le 7$ 6-round differential trail, and a 3-round phase-2 linear trail of weight $0$; real Lattice ECP5-85F place-and-route via \texttt{nextpnr-ecp5} achieved \textbf{89.33\,MHz} (\textbf{336.3\,MB/s} core / \textbf{173.2\,MB/s} streaming, 0 BRAMs/DSPs). Closing the $R=8\text{--}16$ MILP gap with multi-core solvers and pipelining the ECP5/Artix-7 adder remain the next steps.
+Subjecting \texttt{BDT-ARX} to four rigorous design--audit--redesign cycles produced a fully reproducible, honest research story. Exact 64-bit Z3 verification uncovered a probability-1, full-round weak-key break on $2^{240}$ keys in \texttt{v0.2} (plus an RTL constant-table bug), \texttt{v0.3} eliminated weak keys while cutting area nearly in half, and \textbf{\texttt{BDT-ARX-16 v0.4}} (zero-mux Hamiltonian 8-cycle + 2-operand XOR-key ARX) closed \texttt{v0.3}'s 3-round phase-2 linear hole ($\mathrm{OPT}_{\text{lin}}(3)=1.0$ uniformly in 0.71\,s), reached \textbf{1,278.57\,MB/s} 4-way reg (\textbf{2.52$\times$} scalar \texttt{ChaCha20}) and \textbf{585.74\,MB/s} 1\,MiB CTR, cleared 16-key attacks and 8/8 NIST SP~800-22 tests, cut Xilinx 7-series LUTs by \textbf{62.2\%} vs.\ \texttt{v0.2} (2,060 LUTs, 0 \texttt{MUXF7/F8}), and \textbf{beat \texttt{ChaCha20} head-to-head on Lattice ECP5-85F} (\textbf{96.37\,MHz}, \textbf{362.8 vs.\ 192.2\,MB/s}, \textbf{2.30$\times$ MB/s/kLUT}). Tightening $R=8\text{--}16$ MILP/SAT bounds with multi-core solvers and adding SIMD/AVX2 software implementations remain the primary next steps for flagship \emph{ToSC}/\emph{TCHES} submission.
 
 \section*{Reproducibility}
 All Rust, C99, Python, Verilog, Z3, figure, and LaTeX sources are available at \url{https://github.com/bliyscom/bdt-arx}. Run \texttt{python reproduce.py} to reproduce all core suites deterministically.
