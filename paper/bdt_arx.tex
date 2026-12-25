@@ -52,7 +52,7 @@
   Babey Dimla Tonny\\
   \small Center of Excellence in Eco-informatics, School of Science\\
   \small Walailak University, Nakhon Si Thammarat, Thailand\\
-  \small \texttt{https://github.com/bliyscom/bdt-arx}
+  \small \texttt{babey.di@mail.wu.ac.th} $\cdot$ \texttt{https://github.com/bliyscom/bdt-arx}
 }
 \date{December 2026}
 
@@ -89,7 +89,7 @@ Despite their simplicity, ARX designs present subtle cryptanalytic and hardware 
 \subsection{Motivation and Core Idea}
 In this work we investigate \textbf{BDT-ARX}, a 512-bit block cipher parameterized by a 256-bit key whose state words correspond naturally to the eight corner vertices of a $2\times 2\times 2$ cube. Early prototypes explored larger $k\times k\times k$ exterior shells ($k\in\{3,4,5\}$) over $\mathbb{Z}_{257}$ and $\mathrm{GF}(2^8)$ before converging on register-native 64-bit ARX arithmetic over the $2^3 = 8$ cube vertices.
 
-Rather than hiding intermediate dead ends, this long-version manuscript presents \emph{both} the finalized \textbf{BDT-ARX} (\texttt{v0.4}) specification and the complete adversarial audit trail that shaped it. In particular, subjecting our earlier key-dependent \texttt{v0.2} cipher to exact 64-bit Z3 SMT solving exposed a real, probability-1, full-round decoupling break on $2^{240}$ weak keys ($2^{-16}$ of the key space). Eliminating that break via key-independent cross-half double-twists (\texttt{v0.3}) cut FPGA area nearly in half but left a 3-round phase-2 linear approximation of weight~$0$ and retained a 3:1 permutation multiplexer alongside a 3-operand adder critical path. Finally, replacing the 3-phase twist with a single fixed Hamiltonian 8-cycle vertex permutation $\pi: i \mapsto (i+5)\bmod 8$ and folding key addition into XOR-keyed 2-operand adders produced \textbf{BDT-ARX} (\texttt{v0.4}): simultaneously faster in pure Rust, smaller and faster in real placed-and-routed FPGA silicon, free of weak-key classes, and free of the 3-round linear hole.
+Rather than hiding intermediate dead ends, this manuscript presents \emph{both} the flagship \textbf{BDT-ARX} (\texttt{v0.5}, \texttt{Mix2}) specification and the complete adversarial audit trail that shaped it. Subjecting our earlier key-dependent \texttt{v0.2} cipher to exact 64-bit Z3 SMT solving exposed a real, probability-1, full-round decoupling break on $2^{240}$ weak keys ($2^{-16}$ of the key space). Eliminating that break via key-independent cross-half double-twists (\texttt{v0.3}) cut FPGA area nearly in half but left a 3-round phase-2 linear approximation of weight~$0$ and retained a 3:1 permutation multiplexer alongside a 3-operand adder critical path. Replacing the 3-phase twist with a single fixed Hamiltonian 8-cycle $\pi_5: i \mapsto (i+5)\bmod 8$ and XOR-keyed 2-operand adders (\texttt{v0.4}) eliminated all muxes---yet exact Z3 SMT solving with Matsui cuts exposed a probability-$2^{-15}$ full 16-round $(w_3 \leftrightarrow w_7)$ single-bit bounce differential trail across all $2^{256}$ keys. Finally, adding the 2-stage invertible 2-tap cross-pair XOR diffusion layer (\texttt{Mix2}) produced \textbf{BDT-ARX} (\texttt{v0.5}): eliminating both full-round breaks, tripling $\mathrm{OPT}_{\text{diff}}(2)$ from $1$ to $3$, driving all six empirical attacks to noise by $R=6$, and adding \emph{zero} extra Xilinx 7-series LUTs.
 
 \subsection{Summary of Contributions}
 \begin{enumerate}[leftmargin=1.6em]
