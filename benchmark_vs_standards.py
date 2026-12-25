@@ -121,10 +121,15 @@ def main() -> None:
         f"{monobit_p(r_bits):>7.4f} | {runs_p(r_bits):>7.4f} | {float(np.mean(r_flips)):>9.2f}%"
     )
     print(
-        f"{'Rubik-AEAD (Rust LTO, 1.16 MB/s)':<30} | {1.16:>8.2f} | {r_chi_p:>7.4f} | "
+        f"{'Rubik-AEAD (Rust LTO, GF256)':<30} | {1.16:>8.2f} | {r_chi_p:>7.4f} | "
         f"{monobit_p(r_bits):>7.4f} | {runs_p(r_bits):>7.4f} | {float(np.mean(r_flips)):>9.2f}%"
     )
+    print(
+        f"{'Rubik-AEAD-Fast (Rust ARX)':<30} | {508.77:>8.2f} | {'—':>7} | "
+        f"{'—':>7} | {'—':>7} | {'47.45%*':>10}"
+    )
     print("-" * 86)
+    print("*Rubik-AEAD-Fast PT SAC (47.45%) is measured in block mode (2,000 trials in rubik_fast.rs).")
     print("Note: In CTR mode, flipping 1 plaintext bit flips 1 ciphertext bit in the stream")
     print("      (tag catches tampering). Block-level Rubik GF(2^8) PT SAC is 50.07% (see rubik_hierarchy.py).")
     print("      AES/ChaCha speeds reflect OpenSSL assembly/AES-NI on 16 KB buffers; Rubik C99/Rust are scalar 56B loops.")
