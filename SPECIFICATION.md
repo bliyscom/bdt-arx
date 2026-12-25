@@ -143,10 +143,22 @@ Exact Lipmaa-Moriai (`xdp+`, self-tested by 4-bit brute force) greedy characteri
 - `R = 16`: active `4/4`, `-log2(P) = 1,755 / 1,688`
 - `R = 20`: active `4/4`, `-log2(P) = 2,518 / 2,452`
 
-*(Greedy single-characteristic bound only; global MILP/SAT differential hull search remains open work for formal `ToSC`/`TIFS` submission.)*
+*(Greedy single-characteristic bound only.)*
+
+Global **Z3 SMT** minimum-weight search over **all** non-zero input differences (`formal_analysis/z3_differential_bound.py`, 16-bit scaled 8-lane model, exact Lipmaa-Moriai constraints, scaled rotations `(3,7,11,13)`):
+- `R = 1`: global min `0` (`0.13s`)
+- `R = 2`: global min `0` (`0.31s`)
+- `R = 3`: global min `1` (`2.50s`)
+- `R = 4`: global min `2` (`9.52s`)
+- `R = 5`: global min `4` (`43.32s`)
+
+This exposes a classic MSB carry-free propagation weakness at low round counts (weight `0` through modular addition when unbranched), justifying `R = 16/20` in `v0.2` and motivating multi-twist or inter-pair diffusion in any future `v0.3`.
 
 ### 4.8 Extended NIST SP 800-22 Suite on `1,000,000` Live `BDT-ARX-16 v0.2` Bits
 All **9/9** implemented tests pass (`p >= 0.01`): Monobit (`0.9299`), Block Frequency (`0.9979`), Runs (`0.8745`), Longest Run of Ones (`0.2026`), Cumulative Sums Forward (`0.9718`) & Backward (`0.9938`), Approximate Entropy (`0.5566`), and Serial `p1` (`0.9841`) / `p2` (`0.8760`).
+
+### 4.9 Verified Yosys 0.52 Xilinx 7-Series Synthesis (`hw/bdt_arx_v2.v`)
+Synthesized in GitHub Actions CI (run `51742818019`, `CHECK`: 0 problems): `bdt_arx_v2_core` (`ROUNDS=16`, 512-bit state, 256-bit key) uses **`4,586` estimated LCs**, **`5,264` LUTs** (`LUT6=2,159`, `LUT5=924`, `LUT4=856`, `LUT3=647`, `LUT2=669`, `LUT1=9`), **`1,031` `FDCE` flip-flops**, **`82` `CARRY4`**, `528 MUXF7`, `179 MUXF8`, `1,032 INV`, `771 IBUF`, `513 OBUF`, `1 BUFG`, and **`0` memories / BRAM bits** (`9,402` total cells).
 
 ---
 

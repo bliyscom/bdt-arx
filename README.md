@@ -39,8 +39,10 @@ See [`SPECIFICATION.md`](SPECIFICATION.md) for the complete OpenSSL (`AES-256-GC
 | `rust_port/src/bin/cryptanalysis_turbo.rs` | Full 5-attack suite on `BDT-ARX` v0.1 (`R = 8, 12, 16, 20`) |
 | `rust_port/src/bin/bdt_arx_v2.rs` | **v0.2 incremental upgrade**: NUMS 256-bit key schedule + 4-way ILP (`1,148.76 MB/s`) + 5-attack check |
 | `formal_analysis/differential_bound.py` | Exact Lipmaa-Moriai (`xdp+`) greedy characteristic trail analysis (`R = 1..20`) |
+| `formal_analysis/z3_differential_bound.py` | Global Z3 SMT minimum-weight differential search (`R = 1..5`, 16-bit scaled lanes) |
 | `formal_analysis/nist_sp800_22_extended.py` | Extended 9-test NIST SP 800-22 battery on `1,000,000` live `BDT-ARX-16 v0.2` bits (**9/9 PASS**) |
-| `hw/bdt_arx.v` | Synthesizable Verilog-2001 iterative core & `tb_bdt_arx.v` (250 MHz) |
+| `hw/bdt_arx.v` / `hw/bdt_arx_v2.v` | Synthesizable Verilog-2001 cores (`bdt_arx_v2_core`: Yosys 0.52 Xilinx 7-series = `4,586` LCs, `5,264` LUTs, `1,031` FFs, `0` BRAMs) |
+| `paper/bdt_arx.tex` / `paper/bdt_arx.pdf` | Research preprint (figures, tables, Lipmaa-Moriai + Z3 bounds, NIST suite, Yosys synthesis) |
 
 ## Reproducing Everything
 ```bash
