@@ -7,6 +7,7 @@ Exploratory workspace developing standalone, reversible cryptographic primitives
 ## Files
 | File | Description |
 |---|---|
+| `SPECIFICATION.md` | **Formal specification, verified tables, non-claims, and open reduced-round cryptanalysis challenge** (`R = 1, 2, 3`) |
 | `rubik_spn.py` | Baseline SPN cipher (`AES S-box` + `CubeMix` + 18-move Rubik P-layer) vs. pure permutation (`0.48%` -> `46.20%` SAC) |
 | `rubik_hierarchy.py` | Multi-level `3x3 -> 4x4 -> 5x5` cipher over `Z_257` with discrete derivatives (no AES S-box; `50.07%` PT SAC, `49.99%` Key SAC) |
 | `cryptanalysis_suite.py` | Bijectivity, differential bias, chi-square (`Z_257` `p = 0.7123`), autocorrelation, and fixed-PT balance tests |
