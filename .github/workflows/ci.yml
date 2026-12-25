@@ -76,8 +76,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install Yosys + nextpnr-ecp5 + fpga-trellis
-        run: sudo apt-get update && sudo apt-get install -y yosys nextpnr-ecp5 fpga-trellis
+      - name: Install Yosys + nextpnr-ecp5 + fpga-trellis + iverilog
+        run: sudo apt-get update && sudo apt-get install -y yosys nextpnr-ecp5 fpga-trellis iverilog
+      - name: Verify all 3 RTL cores bit-for-bit against official KATs (iverilog)
+        run: |
+          iverilog -o sim_all hw/bdt_arx_v4.v hw/ref_chacha20.v hw/ref_ascon128.v hw/tb_verify_all.v
+          vvp sim_all | tee rtl_sim.log
+          grep -q "ALL RTL KAT CHECKS PASSED" rtl_sim.log
       - name: Head-to-Head ECP5-85F P&R (BDT-ARX v0.4 vs. ChaCha20 vs. Ascon-128)
         run: |
           for target in "hw/bdt_arx_v4.v:bdt_arx_v4_stream" "hw/ref_chacha20.v:ref_chacha20_stream" "hw/ref_ascon128.v:ref_ascon128_stream"; do
