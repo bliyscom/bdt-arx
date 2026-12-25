@@ -18,7 +18,8 @@ Exploratory workspace developing standalone, reversible cryptographic primitives
 | `rust_port/src/bin/rubik_fast.rs` | **Constant-time ARX + `k=4` Rubik face-twist variant (Rust)**: **`508.77 MB/s` (`9.53M blocks/s`)**, `47.45%` PT SAC — **~4x behind OpenSSL ChaCha20 with zero SIMD/assembly** |
 | `rust_port/src/bin/cryptanalysis.rs` | **Native Rust reduced-round attack suite (`R = 1, 2, 4`)**: differential (100K pairs), linear bias (50K), related-key (50K), and 4/8-bit integral cube tests |
 | `rust_port/src/bin/apples_to_apples.rs` | **True apples-to-apples pure scalar Rust benchmark** (NO SIMD, NO AES-NI, NO tables): **`Rubik-AEAD-Fast` `498.08 MB/s` (`9.33M blks/s`) vs. `ChaCha20` `519.17 MB/s` vs. `AES-256` `0.81 MB/s`** |
-| `rust_port/src/bin/rubik_turbo.rs` | **Zero-handicap register-native `2x2x2` `Rubik-Turbo` (64B = `8 x u64`)**: **`R=12` hits `49.81%` PT SAC at `923.03 MB/s` (`1.81x` faster than scalar `ChaCha20`!)** |
+| `rust_port/src/bin/rubik_turbo.rs` | **Zero-handicap register-native `2x2x2` `Rubik-Turbo` (64B = `8 x u64`)**: **`R=16` (`674.46 MB/s`) & `R=20` (`552.25 MB/s`)** beat scalar `ChaCha20` (`510.89 MB/s`) |
+| `rust_port/src/bin/cryptanalysis_turbo.rs` | **Full attack suite on `Rubik-Turbo` (`R = 8, 12, 16, 20`)**: **`R=16` and `R=20` pass ALL 5 attacks (5/5)** with `mean_P = 0.5000`, `0/64` integral zero-bytes |
 
 ## Running
 ```bash
