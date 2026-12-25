@@ -64,3 +64,7 @@ jobs:
       - name: Synthesize BDT-ARX v0.2 to Xilinx 7-series LUTs
         run: |
           yosys -p "read_verilog hw/bdt_arx_v2.v; synth_xilinx -top bdt_arx_v2_core -flatten; stat"
+      - name: Synthesize BDT-ARX v0.3 core and 64-bit streaming wrapper
+        run: |
+          yosys -p "read_verilog hw/bdt_arx_v3.v; synth_xilinx -top bdt_arx_v3_core -flatten; stat"
+          yosys -p "read_verilog hw/bdt_arx_v3.v; synth_xilinx -top bdt_arx_v3_stream -flatten; stat"
