@@ -16,6 +16,7 @@ Exploratory workspace developing standalone, reversible cryptographic primitives
 | `c_port/rubik_aead.c` | **Zero-dependency C99 constant-time port**: zero warnings (`-Wall -Wextra`), **`1.11 MB/s` (`20,790 blocks/s`)** — **425x faster** than Python |
 | `rust_port/src/main.rs` | **Zero-dependency Rust constant-time port (`GF(2^8)` `a^254`)**: **`1.16 MB/s` (`21,684 blocks/s`)** — **444x faster** than Python (`rustc 1.101.0`, LTO) |
 | `rust_port/src/bin/rubik_fast.rs` | **Constant-time ARX + `k=4` Rubik face-twist variant (Rust)**: **`508.77 MB/s` (`9.53M blocks/s`)**, `47.45%` PT SAC — **~4x behind OpenSSL ChaCha20 with zero SIMD/assembly** |
+| `rust_port/src/bin/cryptanalysis.rs` | **Native Rust reduced-round attack suite (`R = 1, 2, 4`)**: differential (100K pairs), linear bias (50K), related-key (50K), and 4/8-bit integral cube tests |
 
 ## Running
 ```bash
