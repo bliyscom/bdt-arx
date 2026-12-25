@@ -190,7 +190,7 @@ Replaces `v0.3`'s 3-mode twist + 3-operand adder with fixed single Hamiltonian 8
 - **Xilinx 7-series Yosys 0.52 (`bdt_arx_v4_stream`, CI `51749395016`):** **`2,060` LUTs (`-62.2%` vs. `v0.2`)**, **`0` `MUXF7`**, **`0` `MUXF8`**, `1,802` `FDCE`, `131` `CARRY4`, `135` pins, `0` BRAM/DSP.
 - **Head-to-head Lattice ECP5-85F P&R (`nextpnr-ecp5`, CI `51749395016`):**
   - `bdt_arx_v4_stream`: **`2,891` `COMB`**, **`96.37 MHz`** (`4.06+6.32 ns`), **`362.8 MB/s` (`2.90 Gbps`)** core / `186.9 MB/s` stream (**`125.5 MB/s/kLUT`**)
-  - `ref_chacha20_stream`: `3,515` `COMB`, `63.05 MHz` (`6.27+9.60 ns`), `192.2 MB/s` (`1.54 Gbps`) core / `109.1 MB/s` stream (`54.7 MB/s/kLUT`)
+  - `ref_chacha20_stream` (RFC 8439 verified): `3,227` `COMB`, `1,546` `FF`, `58.59 MHz` (`7.56+9.51 ns`), `178.6 MB/s` (`1.43 Gbps`) core (`55.3 MB/s/kLUT`)
   - `ref_ascon128_stream`: `2,046` `COMB`, `219.93 MHz` (`1.25+3.29 ns`), `676.7 MB/s` (`5.41 Gbps`) core / `382.5 MB/s` stream (`330.7 MB/s/kLUT`)
 
 ---

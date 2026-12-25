@@ -7,7 +7,7 @@ Constant-time, lookup-table-free symmetric cryptographic primitives built on cub
 ## Headline Results (Same CPU / Same Lattice ECP5-85F FPGA Flow)
 | Cipher | Rust Reg MB/s | Rust CTR MB/s | ECP5 `COMB` | ECP5 `F_max` | ECP5 Core MB/s | Weak Keys |
 |---|---:|---:|---:|---:|---:|---|
-| `ChaCha20` (ref) | `507.36` | `386.36` | `3,515` | `63.05 MHz` | `192.2` | none |
+| `ChaCha20` (RFC 8439 KAT-verified) | `507.36` | `386.36` | `3,227` | `58.59 MHz` | `178.6` | none |
 | `Ascon-128` (`p^12`, 40B) | — | — | `2,046` | `219.93 MHz` | `676.7` | none |
 | `BDT-ARX-16 v0.3` | `900.34` | `543.81` | `4,930` | `89.33 MHz` | `336.3` | none |
 | **`BDT-ARX-16 v0.4`** | **`1,278.57`** | **`585.74`** | **`2,891`** | **`96.37 MHz`** | **`362.8`** | **none (`0/1,000`)** |

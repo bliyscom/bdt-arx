@@ -92,10 +92,10 @@ def make_fig2_attacks_and_ecp5() -> None:
     ax.grid(axis="y", linestyle=":", alpha=0.5)
     ax.legend(fontsize=6.2, frameon=True, loc="lower left", ncol=2, columnspacing=0.8)
 
-    # Panel B: Head-to-head real Lattice ECP5-85F P&R (nextpnr-ecp5, CABGA381, speed 8)
+    # Panel B: Head-to-head real Lattice ECP5-85F P&R (nextpnr-ecp5, CABGA381, speed 8, KAT-verified CI 51751375209)
     cores = ["ChaCha20\n(21 cyc/64B)", "BDT-16 v0.3\n(17 cyc/64B)", "BDT-16 v0.4\n(17 cyc/64B)", "Ascon-128\n(13 cyc/40B)"]
-    fmax = [63.05, 89.33, 96.37, 219.93]
-    mbps = [192.2, 336.3, 362.8, 676.7]
+    fmax = [58.59, 89.33, 96.37, 219.93]
+    mbps = [178.6, 336.3, 362.8, 676.7]
     x = np.arange(len(cores))
     w = 0.36
 
