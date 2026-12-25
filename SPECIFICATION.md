@@ -175,6 +175,10 @@ Replaces the single key-dependent 4-cycle twist with deterministic alternating f
 - **Unified 7-trial Rust benchmark (`bdt_arx_v3.rs`):** `BDT-ARX-16 v0.3` 4-way: **`900.34 MB/s`** `[755.17, 915.02]` reg / **`543.81 MB/s`** `[511.27, 571.45]` 1 MiB CTR (vs. scalar `ChaCha20`: `521.82` / `385.16 MB/s`). `BDT-ARX-12 v0.3` 4-way: `1,151.60` reg / `627.07` CTR.
 - **16-key strengthened attacks (`R=16`, recommended default):** `MK-Diff=0.0028`, `RK-MSB=0.0039`, `RK-Cancel=0.0041`, `Rot(<<<1)=0.0035`, `Lin(50K)=0.0160`, **`MK-Cube=0.25(1) / 0.25(2)`** (exact ideal `64/256 = 0.25`).
 - **NIST SP 800-22 subset (`1,000,000` live `BDT-ARX-16 v0.3` bits, `formal_analysis/nist_v3.py`):** **ALL 8 tests / 9 `p`-values PASS** (`0.1768–0.9959`).
+- **Exact 64-bit HiGHS MILP Differential & Linear Bounds (`milp_diff_linear_v3.py`, `milp_subbounds_v3.py`, ALL `2^256` keys):**
+  - Differential `xdp+`: `R=1: 0.0` (OPT), `R=2: 1.0` (OPT, all 3 phases), `R=3: UB<=2.0`, `R=4: UB<=4.0`, `R=6: UB<=7.0`; sub-additive proof **`OPT_diff(R) >= floor(R/2)`** (`R=8: >=4, R=12: >=6, R=16: >=8`).
+  - Linear `xlp+` (`-log2|corr|`): `R=1: 0.0` (OPT), `R=2: 0.0` (OPT), `R=3: 1.0` (OPT for `phase=0,1`; **`0.0` for `phase=2`!**), `R=4: UB<=2.0`; sub-additive proof **`OPT_lin(R) >= floor(R/3)`** (`R=8: >=2, R=12: >=4, R=16: >=5`).
+- **Real Lattice ECP5-85F Place-and-Route (`nextpnr-ecp5`, CI Run `51747270400`):** **`F_max = 89.33 MHz`** (`3.62 ns` logic + `7.58 ns` routing = `11.20 ns`), `4,930/83,640` `TRELLIS_COMB` (`5.9%`), `1,804` `TRELLIS_FF` (`2.2%`), `135` `TRELLIS_IO` (`37.0%`), `0` BRAMs, `0` DSPs -> **`336.3 MB/s` (`2.69 Gbps`)** core-only / **`173.2 MB/s` (`1.39 Gbps`)** full 64-bit streaming bus.
 
 ---
 

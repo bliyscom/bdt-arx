@@ -29,4 +29,13 @@ Synthesizable Verilog core (`bdt_arx.v`) and 250 MHz testbench (`tb_bdt_arx.v`) 
 - `bdt_arx_v3_stream` slashes total LUTs by **47.3%** (`5,452 -> 2,873`), removes **100%** of `MUXF8` primitives, and cuts top-level pins by **89.5%** (`1,284 -> 135`: `70 IBUF + 65 OBUF`), fitting small Artix-7 devices.
 - Core latency: `ROUNDS + 1` cycles (`17` at `R=16`, `21` at `R=20`). Streaming wrapper adds `4` key-load + `8` block-load + `8` output-read cycles (`64`-bit bus).
 
-*Note: Resource counts above are real post-synthesis Yosys 0.52 measurements (`CHECK`: 0 problems). FPGA/ASIC throughput rows below are analytical clock-rate estimates pending place-and-route static timing analysis.*
+## Real Place-and-Route Timing: Lattice ECP5-85F (`nextpnr-ecp5`, CI Run `51747270400`)
+Placed and routed `bdt_arx_v3_stream` (`ROUNDS=16`, `CABGA381`, speed grade `8`, constraint `50 MHz`):
+- **Achieved `F_max`:** **`89.33 MHz`** (`89.3336 MHz`, `PASS` at `50.00 MHz`)
+- **Critical path (`clk -> clk`):** **`11.20 ns`** (`3.62 ns` logic / `32.3%` + `7.58 ns` routing / `67.7%`)
+- **Utilization:** `4,930 / 83,640` `TRELLIS_COMB` (`5.9%`), `1,804 / 83,640` `TRELLIS_FF` (`2.2%`), `135 / 365` `TRELLIS_IO` (`37.0%`), **`0 / 208` `DP16KD` (BRAM)**, **`0 / 156` `MULT18X18D` (DSP)**
+- **Real P&R throughput at `89.33 MHz`:**
+  - Core-only (`17` cycles / `64 B`): **`336.3 MB/s` (`2.69 Gbps`)**
+  - Full 64-bit streaming bus (`33` cycles / `64 B`, key preloaded): **`173.2 MB/s` (`1.39 Gbps`)**
+
+*Note: Both Xilinx 7-series Yosys resource counts and Lattice ECP5-85F `nextpnr-ecp5` P&R timing above are real tool measurements (`CHECK`: 0 problems). Table rows below remain historical/analytical context.*

@@ -46,7 +46,9 @@ See [`SPECIFICATION.md`](SPECIFICATION.md) for the complete OpenSSL (`AES-256-GC
 | `rust_port/src/bin/bdt_arx_v3.rs` | **`BDT-ARX v0.3`** (zero weak keys, cross-half double-twists, dual rotations, KATs, 7-trial bench, 16-key attacks) |
 | `formal_analysis/z3_v3_64bit.py` | Exact 64-bit & 16-bit Z3 audit + Python KAT cross-check for `v0.3` (`R=2: min_weight = 1` for all `2^256` keys) |
 | `formal_analysis/nist_v3.py` | NIST SP 800-22 subset (**8 tests / 9 p-values PASS**) on `1,000,000` live `BDT-ARX-16 v0.3` bits |
-| `hw/bdt_arx_v3.v` | `v0.3` core + 64-bit streaming wrapper (**`2,550` LCs, `2,873` LUTs, `135` pins, `0` BRAMs, `0` `MUXF8`**) |
+| `formal_analysis/milp_diff_linear_v3.py` | HiGHS MILP exact 64-bit differential & Schulte-Geers linear bounds (`R=1..16`, brute-force self-tested) |
+| `formal_analysis/milp_subbounds_v3.py` | Phase-shifted exact MILP sub-bounds (`DIFF >= floor(R/2)`, `LIN >= floor(R/3)`, catches 3r `phase=2` linear `0`) |
+| `hw/bdt_arx_v3.v` | `v0.3` core + 64-bit streaming wrapper (Xilinx: `2,550` LCs / `2,873` LUTs; **ECP5-85F P&R `F_max = 89.33 MHz`**) |
 | `hw/bdt_arx.v` / `hw/bdt_arx_v2.v` | Earlier cores (`v0.2`: `4,529` LCs, `5,452` LUTs, `1,284` pins) |
 | `paper/bdt_arx.tex` / `paper/bdt_arx.pdf` | Preprint covering `v0.2` audit, `2^240` weak-key break, **`v0.3` fix**, Z3 proofs, and Yosys synthesis |
 
