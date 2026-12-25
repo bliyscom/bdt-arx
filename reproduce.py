@@ -76,6 +76,7 @@ def main() -> int:
                 "bdt_fast",
                 "apples_to_apples",
                 "bdt_arx",
+                "bdt_arx_v2",
                 "cryptanalysis",
                 "cryptanalysis_turbo",
             ):
@@ -85,6 +86,13 @@ def main() -> int:
                     cwd=r_dir,
                 )
                 results.append((f"rust:{bin_name}", ok))
+            # Formal analysis (uses freshly built bdt_arx_v2 binary)
+            for script in (
+                "formal_analysis/differential_bound.py",
+                "formal_analysis/nist_sp800_22_extended.py",
+            ):
+                ok = run_step(f"Formal: {script}", [py, script], cwd=ROOT)
+                results.append((script, ok))
         else:
             results.append(("rust:build", False))
     else:

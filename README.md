@@ -10,7 +10,9 @@ Constant-time, lookup-table-free symmetric cryptographic primitives built on cub
 | `AES-256` (CT, no AES-NI) | 16 B | `0.81 MB/s` | - | - | - | - |
 | `ChaCha20` (20 r, no SIMD) | 64 B | `510.89 MB/s` | pass | pass | pass | pass |
 | **`BDT-ARX-20`** (`R=20`) | 64 B | **`552.25 MB/s`** | `0.5000 / 0.0053` | `0.0142` | `0.0061` | `0/64, 0/64` |
-| **`BDT-ARX-16`** (`R=16`) | 64 B | **`674.46 MB/s`** | `0.5000 / 0.0055` | `0.0132` | `0.0066` | `0/64, 0/64` |
+| **`BDT-ARX-16`** (`R=16`, v0.1 scalar) | 64 B | **`674.46 MB/s`** | `0.5000 / 0.0055` | `0.0132` | `0.0066` | `0/64, 0/64` |
+| **`BDT-ARX-16 v0.2`** (NUMS 256b, 4-way ILP) | 64 B | **`1,148.76 MB/s`** | `0.5000 / 0.0067` | `0.0149` | `0.0066` | `0/1` (pass) |
+| **`BDT-ARX-20 v0.2`** (NUMS 256b, 4-way ILP) | 64 B | **`871.97 MB/s`** | `0.5001 / 0.0049` | `0.0143` | `0.0067` | `0/1` (pass) |
 
 See [`SPECIFICATION.md`](SPECIFICATION.md) for the complete OpenSSL (`AES-256-GCM`, `ChaCha20-Poly1305`), C99, Python, and analytical FPGA comparison tables.
 
@@ -34,7 +36,10 @@ See [`SPECIFICATION.md`](SPECIFICATION.md) for the complete OpenSSL (`AES-256-GC
 | `rust_port/src/bin/bdt_arx.rs` | Register-native `BDT-ARX` (`k=2`, `8 x u64`) vs. scalar `ChaCha8`/`ChaCha20` |
 | `rust_port/src/bin/apples_to_apples.rs` | Pure scalar Rust comparison: `AES-256` vs. `ChaCha20` vs. `ChaCha8` vs. `BDT-ARX-Fast` |
 | `rust_port/src/bin/cryptanalysis.rs` | Reduced-round attack suite on `BDT-ARX-Fast` (`R = 1, 2, 4`) |
-| `rust_port/src/bin/cryptanalysis_turbo.rs` | Full 5-attack suite on `BDT-ARX` (`R = 8, 12, 16, 20`) |
+| `rust_port/src/bin/cryptanalysis_turbo.rs` | Full 5-attack suite on `BDT-ARX` v0.1 (`R = 8, 12, 16, 20`) |
+| `rust_port/src/bin/bdt_arx_v2.rs` | **v0.2 incremental upgrade**: NUMS 256-bit key schedule + 4-way ILP (`1,148.76 MB/s`) + 5-attack check |
+| `formal_analysis/differential_bound.py` | Exact Lipmaa-Moriai (`xdp+`) greedy characteristic trail analysis (`R = 1..20`) |
+| `formal_analysis/nist_sp800_22_extended.py` | Extended 9-test NIST SP 800-22 battery on `1,000,000` live `BDT-ARX-16 v0.2` bits (**9/9 PASS**) |
 | `hw/bdt_arx.v` | Synthesizable Verilog-2001 iterative core & `tb_bdt_arx.v` (250 MHz) |
 
 ## Reproducing Everything

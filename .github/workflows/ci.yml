@@ -44,5 +44,13 @@ jobs:
           cargo run --release --locked --bin bdt_fast
           cargo run --release --locked --bin apples_to_apples
           cargo run --release --locked --bin bdt_arx
+          cargo run --release --locked --bin bdt_arx_v2
           cargo run --release --locked --bin cryptanalysis
           cargo run --release --locked --bin cryptanalysis_turbo
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - run: |
+          python formal_analysis/differential_bound.py
+          python formal_analysis/nist_sp800_22_extended.py

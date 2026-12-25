@@ -122,6 +122,32 @@ Same CPU, same compiler (`rustc 1.101.0 --release`, LTO), zero lookup tables:
 
 *Security margin note:* `BDT-ARX-16` and `BDT-ARX-20` clear all five empirical attacks tested, matching ideal `O(1/sqrt(N))` sampling noise while remaining faster than pure scalar `ChaCha20` (`510.89 MB/s`).
 
+### 4.6 Incremental Upgrade: `BDT-ARX v0.2` (NUMS 256-bit Key Schedule + 4-Way ILP, `bdt_arx_v2.rs`)
+Replaces `xorshift64*` with Nothing-Up-My-Sleeve (NUMS) round constants (fractional parts of `sqrt(primes)`, SHA-256 style) mixed with a 256-bit key (`[u64; 4]`) and adds a 4-way parallel interleaved implementation (zero hand-written asm, zero lookup tables):
+
+| Variant (64B block, Pure Rust) | `MB/s` | `Blocks/s` | `R=16/20` Attacks |
+|---|---:|---:|---|
+| `BDT-ARX-16 v0.1` (`xorshift64*` scalar) | `679.40` | `11,131,234` | `PASS (5/5)` |
+| `BDT-ARX-16 v0.2` (NUMS 256b scalar) | `641.24` | `10,506,094` | `PASS (5/5)` |
+| **`BDT-ARX-16 v0.2` (NUMS 256b 4-way ILP)** | **`1,148.76`** | **`18,821,262`** | **`PASS (5/5)`** (`1.69x` vs. v0.1) |
+| `BDT-ARX-20 v0.1` (`xorshift64*` scalar) | `553.12` | `9,062,330` | `PASS (5/5)` |
+| `BDT-ARX-20 v0.2` (NUMS 256b scalar) | `511.10` | `8,373,838` | `PASS (5/5)` |
+| **`BDT-ARX-20 v0.2` (NUMS 256b 4-way ILP)** | **`871.97`** | **`14,286,306`** | **`PASS (5/5)`** (`1.58x` vs. v0.1) |
+
+### 4.7 Formal ARX Differential Analysis (`formal_analysis/differential_bound.py`)
+Exact Lipmaa-Moriai (`xdp+`, self-tested by 4-bit brute force) greedy characteristic trail weights on `BDT-ARX v0.2` (single-bit LSB/MSB input differences):
+- `R = 1`: active `1/4`, `-log2(P) = 1 / 0`
+- `R = 4`: active `4/4` (full saturation), `-log2(P) = 22 / 18`
+- `R = 8`: active `4/4`, `-log2(P) = 267 / 234`
+- `R = 12`: active `4/4`, `-log2(P) = 996 / 949`
+- `R = 16`: active `4/4`, `-log2(P) = 1,755 / 1,688`
+- `R = 20`: active `4/4`, `-log2(P) = 2,518 / 2,452`
+
+*(Greedy single-characteristic bound only; global MILP/SAT differential hull search remains open work for formal `ToSC`/`TIFS` submission.)*
+
+### 4.8 Extended NIST SP 800-22 Suite on `1,000,000` Live `BDT-ARX-16 v0.2` Bits
+All **9/9** implemented tests pass (`p >= 0.01`): Monobit (`0.9299`), Block Frequency (`0.9979`), Runs (`0.8745`), Longest Run of Ones (`0.2026`), Cumulative Sums Forward (`0.9718`) & Backward (`0.9938`), Approximate Entropy (`0.5566`), and Serial `p1` (`0.9841`) / `p2` (`0.8760`).
+
 ---
 
 ## 5. Open Reduced-Round Cryptanalysis Challenge
