@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use BDT-ARX in research or benchmarking, please cite this repository."
+title: "BDT-ARX: Constant-Time Cubic-Permutation ARX and Finite-Field Cryptographic Primitives"
+version: 0.1.0
+date-released: 2026-12-25
+license: MIT
+repository-code: "https://github.com/bliyscom/bdt-arx"
+authors:
+  - family-names: "Tonny"
+    given-names: "Babey Dimla"
+    affiliation: "Center of Excellence in Eco-informatics, School of Science, Walailak University, Nakhon Si Thammarat, Thailand"
+keywords:
+  - cryptography
+  - arx
+  - permutation-group
+  - constant-time
+  - aead
+  - rust
+  - c99
+  - verilog
