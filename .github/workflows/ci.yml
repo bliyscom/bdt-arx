@@ -54,3 +54,13 @@ jobs:
       - run: |
           python formal_analysis/differential_bound.py
           python formal_analysis/nist_sp800_22_extended.py
+
+  yosys_synth:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Yosys
+        run: sudo apt-get update && sudo apt-get install -y yosys
+      - name: Synthesize BDT-ARX v0.2 to Xilinx 7-series LUTs
+        run: |
+          yosys -p "read_verilog hw/bdt_arx_v2.v; synth_xilinx -top bdt_arx_v2_core -flatten; stat"
