@@ -1,6 +1,6 @@
-# Rubik-Net for Cryptography
+# BDT-ARX
 
-Exploratory workspace developing standalone, reversible cryptographic primitives built on the `k x k x k` Rubik's cube exterior surface graph (`k=3`: 26 nodes; `k=4`: 56 nodes; `k=5`: 98 nodes) and finite-field arithmetic.
+Standalone, constant-time, lookup-table-free cryptographic primitives built on cubic (`2x2x2`–`5x5x5`) permutation routing paired with ARX and finite-field arithmetic (`BDT-ARX-16` / `BDT-ARX-20`).
 
 > **Note:** Research prototypes for benchmarking, formal analysis, and publication. Not yet independently audited for production deployment.
 

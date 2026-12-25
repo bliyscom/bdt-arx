@@ -1,8 +1,8 @@
-# Rubik-AEAD Specification and Reduced-Round Cryptanalysis Challenge
+# BDT-ARX Specification and Reduced-Round Cryptanalysis Challenge
 
 **Version:** 0.1 (Research Draft)  
 **Author:** Babey Dimla Tonny (Center of Excellence in Eco-informatics, School of Science, Walailak University)  
-**Repository:** `https://github.com/bliyscom/rubik-net-crypto`
+**Repository:** `https://github.com/bliyscom/bdt-arx`
 
 > **Security Warning:** This is an experimental, unaudited cryptographic primitive published for academic review and cryptanalysis. Do **not** use it to protect production secrets.
 
