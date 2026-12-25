@@ -17,6 +17,7 @@ Exploratory workspace developing standalone, reversible cryptographic primitives
 | `rust_port/src/main.rs` | **Zero-dependency Rust constant-time port (`GF(2^8)` `a^254`)**: **`1.16 MB/s` (`21,684 blocks/s`)** — **444x faster** than Python (`rustc 1.101.0`, LTO) |
 | `rust_port/src/bin/rubik_fast.rs` | **Constant-time ARX + `k=4` Rubik face-twist variant (Rust)**: **`508.77 MB/s` (`9.53M blocks/s`)**, `47.45%` PT SAC — **~4x behind OpenSSL ChaCha20 with zero SIMD/assembly** |
 | `rust_port/src/bin/cryptanalysis.rs` | **Native Rust reduced-round attack suite (`R = 1, 2, 4`)**: differential (100K pairs), linear bias (50K), related-key (50K), and 4/8-bit integral cube tests |
+| `rust_port/src/bin/apples_to_apples.rs` | **True apples-to-apples pure scalar Rust benchmark** (NO SIMD, NO AES-NI, NO tables): **`Rubik-AEAD-Fast` `498.08 MB/s` (`9.33M blks/s`) vs. `ChaCha20` `519.17 MB/s` vs. `AES-256` `0.81 MB/s`** |
 
 ## Running
 ```bash
