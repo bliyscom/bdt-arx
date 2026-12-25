@@ -11,7 +11,8 @@ Exploratory workspace developing standalone, reversible cryptographic primitives
 | `rubik_hierarchy.py` | Multi-level `3x3 -> 4x4 -> 5x5` cipher over `Z_257` with discrete derivatives (no AES S-box; `50.07%` PT SAC, `49.99%` Key SAC) |
 | `cryptanalysis_suite.py` | Bijectivity, differential bias, chi-square (`Z_257` `p = 0.7123`), autocorrelation, and fixed-PT balance tests |
 | `rubik_gf256_bench.py` | Byte-aligned `GF(2^8)` (`0x11B`) upgrade fixing `% 256` fold bias (`chi2 = 221.12, p = 0.9385`, Monobit `p = 0.6745`, Runs `p = 0.5877`) |
-| `rubik_aead.py` | **Constant-time, lookup-table-free `Rubik-AEAD`**: zero expansion (`len(CT) == len(PT)`), 128-bit tag, 1-bit tamper rejection |
+| `rubik_aead.py` | **Constant-time, lookup-table-free `Rubik-AEAD`**: zero expansion (`len(CT) == len(PT)`), 128-bit tag, 1-bit tamper rejection (`2.61 KB/s`) |
+| `c_port/rubik_aead.c` | **Zero-dependency C99 constant-time port**: zero warnings (`-Wall -Wextra`), **`1.11 MB/s` (`20,790 blocks/s`)** — **425x faster** than Python |
 
 ## Running
 ```bash
