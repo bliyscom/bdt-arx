@@ -1,11 +1,11 @@
 """
-Head-to-Head Benchmark: Rubik-AEAD vs. AES-256-GCM and ChaCha20-Poly1305.
+Head-to-Head Benchmark: BDT-ARX-AEAD vs. AES-256-GCM and ChaCha20-Poly1305.
 
 Measures on the exact same machine and identical 1,000-message payloads:
   1. Statistical quality: Raw-byte Chi-Square (df=255), Monobit p, Runs p, PT SAC %
   2. Tamper detection: 1-bit flip in CT, AD, nonce, tag
   3. Throughput (MB/s): AES-256-GCM & ChaCha20-Poly1305 (OpenSSL/C) vs.
-     verified Rubik-AEAD C99 (-O3) and Rust (release LTO) benchmarks.
+     verified BDT-ARX-AEAD C99 (-O3) and Rust (release LTO) benchmarks.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ import numpy as np
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM, ChaCha20Poly1305
 from scipy.stats import chisquare
 
-from rubik_aead import RubikAEAD
+from bdt_aead import BDTAEAD
 
 
 def monobit_p(bits: np.ndarray) -> float:
@@ -87,9 +87,9 @@ def main() -> None:
     aes = bench_std_aead("AES-256-GCM (OpenSSL/AES-NI)", AESGCM)
     chacha = bench_std_aead("ChaCha20-Poly1305 (OpenSSL)", ChaCha20Poly1305)
 
-    # Quick statistical sample for Rubik-AEAD (k=4, 56B, 100 blocks = 5,600 bytes)
+    # Quick statistical sample for BDT-ARX-AEAD (k=4, 56B, 100 blocks = 5,600 bytes)
     rng = np.random.default_rng(0)
-    rubik = RubikAEAD(k=4, twists_per_round=4, rounds=2)
+    rubik = BDTAEAD(k=4, twists_per_round=4, rounds=2)
     key = rng.bytes(32)
     ad = b"bench:v1"
     r_pool, r_flips = [], []
@@ -117,22 +117,22 @@ def main() -> None:
             f"{row['mb_p']:>7.4f} | {row['rn_p']:>7.4f} | {row['pt_sac']:>9.2f}%"
         )
     print(
-        f"{'Rubik-AEAD (C99 -O3, 1.11 MB/s)':<30} | {1.11:>8.2f} | {r_chi_p:>7.4f} | "
+        f"{'BDT-ARX-GF256 (C99 -O3)':<30} | {1.11:>8.2f} | {r_chi_p:>7.4f} | "
         f"{monobit_p(r_bits):>7.4f} | {runs_p(r_bits):>7.4f} | {float(np.mean(r_flips)):>9.2f}%"
     )
     print(
-        f"{'Rubik-AEAD (Rust LTO, GF256)':<30} | {1.16:>8.2f} | {r_chi_p:>7.4f} | "
+        f"{'BDT-ARX-GF256 (Rust LTO)':<30} | {1.16:>8.2f} | {r_chi_p:>7.4f} | "
         f"{monobit_p(r_bits):>7.4f} | {runs_p(r_bits):>7.4f} | {float(np.mean(r_flips)):>9.2f}%"
     )
     print(
-        f"{'Rubik-AEAD-Fast (Rust ARX)':<30} | {508.77:>8.2f} | {'—':>7} | "
+        f"{'BDT-ARX-Fast (Rust ARX)':<30} | {508.77:>8.2f} | {'—':>7} | "
         f"{'—':>7} | {'—':>7} | {'47.45%*':>10}"
     )
     print("-" * 86)
-    print("*Rubik-AEAD-Fast PT SAC (47.45%) is measured in block mode (2,000 trials in rubik_fast.rs).")
+    print("*BDT-ARX-Fast PT SAC (47.45%) is measured in block mode (2,000 trials in bdt_fast.rs).")
     print("Note: In CTR mode, flipping 1 plaintext bit flips 1 ciphertext bit in the stream")
-    print("      (tag catches tampering). Block-level Rubik GF(2^8) PT SAC is 50.07% (see rubik_hierarchy.py).")
-    print("      AES/ChaCha speeds reflect OpenSSL assembly/AES-NI on 16 KB buffers; Rubik C99/Rust are scalar 56B loops.")
+    print("      (tag catches tampering). Block-level BDT-ARX GF(2^8) PT SAC is 50.07% (see bdt_hierarchy.py).")
+    print("      AES/ChaCha speeds reflect OpenSSL assembly/AES-NI on 16 KB buffers; BDT-ARX C99/Rust are scalar 56B loops.")
 
 
 if __name__ == "__main__":

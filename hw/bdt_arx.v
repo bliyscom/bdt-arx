@@ -1,4 +1,4 @@
-// Synthesizable Verilog-2001 Hardware Core: Rubik-AEAD-Fast (k=4, 56B / 448-bit)
+// Synthesizable Verilog-2001 Hardware Core: BDT-ARX-Fast (k=4, 56B / 448-bit)
 //
 // Design properties:
 // - 448-bit state = 7 x 64-bit ARX lanes (56 exterior cubies of 4x4x4 cube)
@@ -13,7 +13,7 @@
 
 `timescale 1ns/1ps
 
-module rubik_fast_round (
+module bdt_fast_round (
     input  wire [447:0] state_in,
     input  wire [63:0]  rk,
     input  wire [4:0]   move_sel,   // 0..17 (18-move face rotation selector)
@@ -72,7 +72,7 @@ module rubik_fast_round (
     assign state_out = twisted;
 endmodule
 
-module rubik_fast_core #(
+module bdt_fast_core #(
     parameter integer ROUNDS = 4
 )(
     input  wire         clk,
@@ -95,7 +95,7 @@ module rubik_fast_core #(
     wire [4:0]  m_sel   = rk[4:0] % 5'd18;
 
     wire [447:0] round_out;
-    rubik_fast_round u_round (
+    bdt_fast_round u_round (
         .state_in (state),
         .rk       (rk),
         .move_sel (m_sel),

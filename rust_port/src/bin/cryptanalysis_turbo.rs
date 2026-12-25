@@ -1,4 +1,4 @@
-//! Real Cryptanalysis Attack Suite + Speed Check on Rubik-Turbo (R = 8, 12, 16, 20).
+//! Real Cryptanalysis Attack Suite + Speed Check on BDT-ARX (R = 8, 12, 16, 20).
 //!
 //! Runs:
 //!   1. Differential Trail Search (100,000 pairs, 1-bit input diff)
@@ -21,7 +21,7 @@ const FACE_CYCLES: [[usize; 4]; 16] = [
 ];
 
 #[inline(always)]
-fn rubik_turbo_block(w: &mut [u64; 8], rk_init: u64, rounds: usize) {
+fn bdt_arx_block(w: &mut [u64; 8], rk_init: u64, rounds: usize) {
     let mut k = rk_init;
     for _ in 0..rounds {
         k ^= k >> 12;
@@ -66,7 +66,7 @@ fn fill_w(w: &mut [u64; 8], st: &mut u64) {
 
 fn main() {
     let key: u64 = 0xDEAD_BEEF_CAFE_BABE;
-    println!("=== Real Cryptanalysis Attack Suite: Rubik-Turbo (R = 8, 12, 16, 20) ===\n");
+    println!("=== Real Cryptanalysis Attack Suite: BDT-ARX (R = 8, 12, 16, 20) ===\n");
 
     for &rounds in &[8usize, 12, 16, 20] {
         // Throughput
@@ -74,7 +74,7 @@ fn main() {
         let n_sp = 1_000_000usize;
         let t0 = Instant::now();
         for i in 0..n_sp {
-            rubik_turbo_block(&mut bw, key ^ (i as u64), rounds);
+            bdt_arx_block(&mut bw, key ^ (i as u64), rounds);
         }
         std::hint::black_box(&bw);
         let mb_s = (n_sp * 64) as f64 / 1048576.0 / t0.elapsed().as_secs_f64();
@@ -89,8 +89,8 @@ fn main() {
             fill_w(&mut w1, &mut rng);
             let mut w2 = w1;
             w2[0] ^= 1;
-            rubik_turbo_block(&mut w1, key, rounds);
-            rubik_turbo_block(&mut w2, key, rounds);
+            bdt_arx_block(&mut w1, key, rounds);
+            bdt_arx_block(&mut w2, key, rounds);
             for j in 0..8 {
                 let d = w1[j] ^ w2[j];
                 for bit in 0..64 {
@@ -116,7 +116,7 @@ fn main() {
             let mut w = [0u64; 8];
             fill_w(&mut w, &mut rng2);
             let in_b = w[0] & 1;
-            rubik_turbo_block(&mut w, key, rounds);
+            bdt_arx_block(&mut w, key, rounds);
             for j in 0..8 {
                 for bit in 0..64 {
                     eq[j * 64 + bit] += in_b ^ ((w[j] >> bit) & 1);
@@ -140,8 +140,8 @@ fn main() {
             let mut w1 = [0u64; 8];
             fill_w(&mut w1, &mut rng3);
             let mut w2 = w1;
-            rubik_turbo_block(&mut w1, key, rounds);
-            rubik_turbo_block(&mut w2, key ^ 1, rounds);
+            bdt_arx_block(&mut w1, key, rounds);
+            bdt_arx_block(&mut w2, key ^ 1, rounds);
             for j in 0..8 {
                 let d = w1[j] ^ w2[j];
                 for bit in 0..64 {
@@ -165,7 +165,7 @@ fn main() {
             for v in 0..sz {
                 let mut w = [0x5A5A_5A5A_5A5A_5A5Au64; 8];
                 w[0] = v as u64;
-                rubik_turbo_block(&mut w, key, rounds);
+                bdt_arx_block(&mut w, key, rounds);
                 for j in 0..8 {
                     xs[j] ^= w[j];
                 }

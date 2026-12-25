@@ -35,11 +35,11 @@ def main() -> int:
 
     py = sys.executable
     py_scripts = [
-        "rubik_spn.py",
-        "rubik_hierarchy.py",
+        "bdt_spn.py",
+        "bdt_hierarchy.py",
         "cryptanalysis_suite.py",
-        "rubik_gf256_bench.py",
-        "rubik_aead.py",
+        "bdt_gf256_bench.py",
+        "bdt_aead.py",
         "benchmark_vs_standards.py",
     ]
     for script in py_scripts:
@@ -50,20 +50,20 @@ def main() -> int:
     gcc = shutil.which("gcc")
     if gcc:
         c_dir = ROOT / "c_port"
-        exe = c_dir / ("rubik_aead.exe" if os.name == "nt" else "rubik_aead")
+        exe = c_dir / ("bdt_aead.exe" if os.name == "nt" else "bdt_aead")
         built = run_step(
             "C99: compile",
-            [gcc, "-O3", "-std=c99", "-Wall", "-Wextra", "rubik_aead.c", "-o", str(exe)],
+            [gcc, "-O3", "-std=c99", "-Wall", "-Wextra", "bdt_aead.c", "-o", str(exe)],
             cwd=c_dir,
         )
         if built:
-            ran = run_step("C99: rubik_aead", [str(exe)], cwd=c_dir)
-            results.append(("c_port/rubik_aead", ran))
+            ran = run_step("C99: bdt_aead", [str(exe)], cwd=c_dir)
+            results.append(("c_port/bdt_aead", ran))
         else:
-            results.append(("c_port/rubik_aead", False))
+            results.append(("c_port/bdt_aead", False))
     else:
         print("\n=== [C99: skipped (gcc not on PATH)] ===")
-        results.append(("c_port/rubik_aead", None))
+        results.append(("c_port/bdt_aead", None))
 
     # Rust port (optional if cargo is unavailable)
     cargo = shutil.which("cargo")
@@ -72,10 +72,10 @@ def main() -> int:
         built = run_step("Rust: build --release", [cargo, "build", "--release", "--locked"], cwd=r_dir)
         if built:
             for bin_name in (
-                "rubik-aead",
-                "rubik_fast",
+                "bdt-arx",
+                "bdt_fast",
                 "apples_to_apples",
-                "rubik_turbo",
+                "bdt_arx",
                 "cryptanalysis",
                 "cryptanalysis_turbo",
             ):

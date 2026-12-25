@@ -1,8 +1,8 @@
-//! Rubik-AEAD-Fast: Constant-Time ARX + k=4 Rubik Face-Twist Benchmark.
+//! BDT-ARX-Fast: Constant-Time ARX + k=4 Rubik Face-Twist Benchmark.
 //!
 //! Replaces per-byte GF(2^8) a^254 inversion with branchless word-level ARX
 //! (Add-Rotate-XOR) nonlinear mixing across 7 x u64 lanes (56 bytes = k=4 cube),
-//! interleaved with exact 18-move Rubik face-twist permutations.
+//! interleaved with exact 18-move cube face-twist permutations.
 //! Zero lookup tables, constant-time, pure Rust.
 
 use std::time::Instant;
@@ -124,7 +124,7 @@ fn main() {
         }
     }
     let sac = (total_flips as f64) / ((n_av * BLOCK_SIZE * 8) as f64) * 100.0;
-    println!("[1] Rubik-AEAD-Fast (ARX) PT SAC (2,000 trials): {sac:.2}% (ideal: 50.00%)");
+    println!("[1] BDT-ARX-Fast (ARX) PT SAC (2,000 trials): {sac:.2}% (ideal: 50.00%)");
 
     // Throughput benchmark: 1,000,000 x 56B blocks = ~53.4 MB
     let mut blk = [0x3Cu8; BLOCK_SIZE];

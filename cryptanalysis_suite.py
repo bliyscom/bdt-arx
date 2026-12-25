@@ -1,5 +1,5 @@
 """
-Statistical & Cryptanalytic Test Suite for HierarchicalRubikCipher (3->4->5).
+Statistical & Cryptanalytic Test Suite for HierarchicalBDTCipher (3->4->5).
 
 Runs:
   1. Exact Bijectivity / Edge-Case Round-Trip (500 random + 0x00, 0xFF, 0xAA/55)
@@ -16,14 +16,14 @@ import time
 import numpy as np
 from scipy.stats import chisquare
 
-from rubik_hierarchy import HierarchicalRubikCipher
+from bdt_hierarchy import HierarchicalBDTCipher
 
 
 def main() -> None:
-    cipher = HierarchicalRubikCipher(orders=(3, 4, 5), twists_per_level=4)
+    cipher = HierarchicalBDTCipher(orders=(3, 4, 5), twists_per_level=4)
     rng = np.random.default_rng(12345)
 
-    print("=== Cryptanalysis & Statistical Suite: Hierarchical Rubik (3->4->5, T=4/lvl) ===")
+    print("=== Cryptanalysis & Statistical Suite: Hierarchical BDT (3->4->5, T=4/lvl) ===")
     print(f"Plaintext block: {cipher.block_size} bytes | Ciphertext: {cipher.out_size} Z_257 symbols\n")
 
     # 1. Bijectivity / Edge Cases

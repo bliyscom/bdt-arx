@@ -1,5 +1,5 @@
 """
-Rubik-SPN: Lightweight Reversible Symmetric Block Cipher Prototype.
+BDT-SPN: Lightweight Reversible Symmetric Block Cipher Prototype.
 
 Uses the k x k x k Rubik's cube exterior surface graph (e.g., k=3 -> 26 bytes
 = 208-bit block; k=4 -> 56 bytes = 448-bit block) as the P-layer (permutation
@@ -9,14 +9,14 @@ and edge-coupled diffusion) inside a Substitution-Permutation Network (SPN):
     1. AddRoundKey  (XOR with SHA-256-derived round key)
     2. SubBytes     (standard AES 8-bit S-box for nonlinear confusion)
     3. CubeMix      (reversible XOR diffusion along cube edges: forward sequential)
-    4. RubikTwist   (key-derived reversible permutation from the 18-move face group)
+    4. CubeTwist   (key-derived reversible permutation from the 18-move face group)
 
 Decryption applies the exact inverse in reverse order:
-    InvRubikTwist -> InvCubeMix -> InvSubBytes -> AddRoundKey.
+    InvCubeTwist -> InvCubeMix -> InvSubBytes -> AddRoundKey.
 
 Compares:
-  A. Pure Rubik Twist (permutation only) -> demonstrates weak avalanche.
-  B. Full Rubik-SPN (rounds R = 1, 2, 4, 8) -> measures exact decrypt,
+  A. Pure Cube Twist (permutation only) -> demonstrates weak avalanche.
+  B. Full BDT-SPN (rounds R = 1, 2, 4, 8) -> measures exact decrypt,
      Strict Avalanche Criterion (SAC), key sensitivity, Shannon entropy, and speed.
 
 NOTE: Research prototype for cryptographic exploration; not audited for production.
@@ -103,7 +103,7 @@ def build_cube_permutations(k: int) -> tuple[list[np.ndarray], list[np.ndarray],
     return moves, inv_moves, prev_neighbors
 
 
-class RubikSPN:
+class BDTSPN:
     def __init__(self, k: int = 3, rounds: int = 8) -> None:
         self.k = k
         self.rounds = rounds
@@ -190,7 +190,7 @@ def shannon_entropy(data: np.ndarray) -> float:
     return float(-(probs * np.log2(probs)).sum())
 
 
-def eval_cipher(cipher: RubikSPN, n_trials: int = 200, pure: bool = False) -> dict[str, float]:
+def eval_cipher(cipher: BDTSPN, n_trials: int = 200, pure: bool = False) -> dict[str, float]:
     rng = np.random.default_rng(0)
     total_bits = cipher.block_size * 8
     max_err = 0
@@ -239,7 +239,7 @@ def eval_cipher(cipher: RubikSPN, n_trials: int = 200, pure: bool = False) -> di
 
 
 def main() -> None:
-    print("Rubik-SPN Cryptographic Evaluation (k=3, 26-byte / 208-bit block, 200 trials)")
+    print("BDT-SPN Cryptographic Evaluation (k=3, 26-byte / 208-bit block, 200 trials)")
     print(
         f"{'Variant':<26} | {'Err':>3} | {'PT SAC %':>8} | {'Key SAC %':>9} | "
         f"{'Entropy':>7} | {'Blocks/s':>9}"
@@ -247,11 +247,11 @@ def main() -> None:
     print("-" * 78)
 
     configs = [
-        ("Pure Rubik Twist (R=8)", RubikSPN(k=3, rounds=8), True),
-        ("Rubik-SPN (R=1)", RubikSPN(k=3, rounds=1), False),
-        ("Rubik-SPN (R=2)", RubikSPN(k=3, rounds=2), False),
-        ("Rubik-SPN (R=4)", RubikSPN(k=3, rounds=4), False),
-        ("Rubik-SPN (R=8)", RubikSPN(k=3, rounds=8), False),
+        ("Pure Cube Twist (R=8)", BDTSPN(k=3, rounds=8), True),
+        ("BDT-SPN (R=1)", BDTSPN(k=3, rounds=1), False),
+        ("BDT-SPN (R=2)", BDTSPN(k=3, rounds=2), False),
+        ("BDT-SPN (R=4)", BDTSPN(k=3, rounds=4), False),
+        ("BDT-SPN (R=8)", BDTSPN(k=3, rounds=8), False),
     ]
     for label, cipher, pure in configs:
         m = eval_cipher(cipher, n_trials=200, pure=pure)

@@ -1,8 +1,8 @@
 [package]
-name = "rubik-aead"
+name = "bdt-arx"
 version = "0.1.0"
 edition = "2021"
-description = "Constant-time, zero-expansion Rubik-AEAD prototype over GF(2^8)."
+description = "Constant-time, zero-expansion BDT-ARX-AEAD prototype over GF(2^8)."
 
 [profile.release]
 opt-level = 3

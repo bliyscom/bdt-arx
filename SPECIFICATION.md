@@ -11,10 +11,10 @@
 
 ## 1. Overview
 **BDT-ARX** is a family of constant-time, lookup-table-free symmetric cryptographic primitives built on exact reversible permutations of a `k x k x k` cube (`k=2`: 8 `u64` corner registers / 64 bytes; `k=3`: 26 bytes; `k=4`: 56 bytes; `k=5`: 98 bytes), paired with either:
-- **`BDT-ARX-16` / `BDT-ARX-20` (`rubik_turbo.rs`):** Flagship register-native `2x2x2` cube cipher (`64 B = 8 x u64`), zero byte copies, zero integer division, parallel ARX halves.
-- **`Rubik-AEAD-Fast` (`rubik_fast.rs`):** `k=4` (56-byte / `7 x u64`) ARX cipher with the full 18-move `4x4x4` face-rotation generator set.
-- **`Rubik-AEAD-GF256` (`rubik_aead.py`, `c_port/`, `rust_port/src/main.rs`):** Byte-aligned finite-field `GF(2^8)` (`0x11B`) mode using branchless Fermat inversion (`a^254`) and discrete finite-difference mixing.
-- **`Hierarchical 3->4->5` (`rubik_hierarchy.py`, `rubik_gf256_bench.py`):** Expanding multi-level cubic cipher nesting `26 -> 56 -> 98` surface cubies with zero external S-boxes.
+- **`BDT-ARX-16` / `BDT-ARX-20` (`bdt_arx.rs`):** Flagship register-native `2x2x2` cube cipher (`64 B = 8 x u64`), zero byte copies, zero integer division, parallel ARX halves.
+- **`BDT-ARX-Fast` (`bdt_fast.rs`):** `k=4` (56-byte / `7 x u64`) ARX cipher with the full 18-move `4x4x4` face-rotation generator set.
+- **`BDT-ARX-GF256` (`bdt_aead.py`, `c_port/`, `rust_port/src/main.rs`):** Byte-aligned finite-field `GF(2^8)` (`0x11B`) mode using branchless Fermat inversion (`a^254`) and discrete finite-difference mixing.
+- **`Hierarchical 3->4->5` (`bdt_hierarchy.py`, `bdt_gf256_bench.py`):** Expanding multi-level cubic cipher nesting `26 -> 56 -> 98` surface cubies with zero external S-boxes.
 
 ---
 
@@ -45,7 +45,7 @@ For each round `r = 0, ..., R-1`:
 3. **Register-native 4-cycle cube permutation (zero division, zero byte copies):**
    Select `c = FACE_CYCLES[rk & 15]` and rotate `(w[c[0]], w[c[1]], w[c[2]], w[c[3]])`.
 
-### 3.2 `Rubik-AEAD-Fast` (`k=4`, 56 bytes = `7 x u64`, `R = 4` default)
+### 3.2 `BDT-ARX-Fast` (`k=4`, 56 bytes = `7 x u64`, `R = 4` default)
 For round `r = 0, ..., R-1`:
 1. Interpret `s` as 7 little-endian `u64` words `w[0..6]`.
 2. For `i = 0..6`, `j = (i + 1) mod 7`:
@@ -54,7 +54,7 @@ For round `r = 0, ..., R-1`:
    - `w[i] = w[i] + w[(i + 3) mod 7]`
 3. Apply key-derived `4x4x4` face rotation `s <- P_m(s)` (`m in 0..17`).
 
-### 3.3 `Rubik-AEAD-GF256` (`k=4`, 56-byte block, Reference Constant-Time Mode)
+### 3.3 `BDT-ARX-GF256` (`k=4`, 56-byte block, Reference Constant-Time Mode)
 For round `r = 0, ..., R-1`:
 1. **Subkey Derivation:** Derive per-round twist indices `m`, nonzero multipliers `mult[i] in {1..255}`, and shifts `shift[i] in {0..255}` from `(key, nonce, counter, r)` via SHA-256.
 2. **Affine Layer (`GF(2^8)`):** `s[i] <- ct_gf_mul(s[i], mult[i]) ^ shift[i]` for `i = 0..55` (branchless, lookup-table-free).
@@ -62,7 +62,7 @@ For round `r = 0, ..., R-1`:
    - For `i = 1..55`: `d1 = s[i-1]`, `d2 = s[i-1] ^ s[i-2]` (for `i >= 2`, else `0`), `s[i] ^= ct_gf_inv(d1) ^ ct_gf_mul(d1, d1) ^ d2` (`ct_gf_inv(0) = 0`).
    - Apply permutation: `s <- P_m(s)`.
 
-### 3.4 AEAD Framing (`rubik_aead.py`)
+### 3.4 AEAD Framing (`bdt_aead.py`)
 - **Encryption:** Zero-expansion CTR-mode XOR (`len(CT) == len(PT)`).
 - **Authentication:** 128-bit truncated HMAC-SHA256 tag binding `nonce || len(AD) || AD || len(CT) || CT`, verified in constant time (`hmac.compare_digest`) prior to decryption.
 
@@ -73,8 +73,8 @@ For round `r = 0, ..., R-1`:
 ### 4.1 Statistical & Cryptanalytic Checks (Python Suites)
 | Primitive | Bijectivity | PT SAC % | Key SAC % | Raw-Byte Chi2 `p` | Monobit `p` | Runs `p` |
 |---|---|---:|---:|---:|---:|---:|
-| Pure Rubik Twist (`R=8`) | `0` err | `0.48%` | `34.88%` | - | - | - |
-| `Rubik-SPN` (`AES S-box, R=8`) | `0` err | `46.20%` | `49.92%` | - | - | - |
+| Pure Cube Twist (`R=8`) | `0` err | `0.48%` | `34.88%` | - | - | - |
+| `BDT-SPN` (`AES S-box, R=8`) | `0` err | `46.20%` | `49.92%` | - | - | - |
 | `Hierarchical 3->4->5` (`Z_257`) | `0` err | `50.07%` | `49.99%` | `0.7123` (native) | - | - |
 | `Hierarchical 3->4->5` (`GF(2^8)`) | `0` err | `~50%` | `~50%` | `0.9385` | `0.6745` | `0.5877` |
 
@@ -83,10 +83,10 @@ For round `r = 0, ..., R-1`:
 |---|---:|---|
 | `AES-256-GCM` (OpenSSL / AES-NI) | `4,906.7 - 5,353.8 MB/s` | Dedicated AES-NI silicon |
 | `ChaCha20-Poly1305` (OpenSSL) | `1,843.6 - 2,064.5 MB/s` | Hand-written SIMD assembly |
-| `Rubik-AEAD-Fast` (Rust LTO, ARX, `R=4`) | `506.02 - 508.77 MB/s` | Pure scalar Rust, zero tables/SIMD (`47.45%` PT SAC) |
-| `Rubik-AEAD` (Rust LTO, `GF(2^8)`) | `1.16 MB/s` | Constant-time `a^254` scalar (`Chi2 p = 0.2581`) |
-| `Rubik-AEAD` (C99 `-O3`, `GF(2^8)`) | `1.11 MB/s` | Constant-time `a^254` scalar (`425x` vs. Python) |
-| `Rubik-AEAD` (Python, `GF(2^8)`) | `2.61 KB/s` | Reference implementation |
+| `BDT-ARX-Fast` (Rust LTO, ARX, `R=4`) | `506.02 - 508.77 MB/s` | Pure scalar Rust, zero tables/SIMD (`47.45%` PT SAC) |
+| `BDT-ARX-AEAD` (Rust LTO, `GF(2^8)`) | `1.16 MB/s` | Constant-time `a^254` scalar (`Chi2 p = 0.2581`) |
+| `BDT-ARX-AEAD` (C99 `-O3`, `GF(2^8)`) | `1.11 MB/s` | Constant-time `a^254` scalar (`425x` vs. Python) |
+| `BDT-ARX-AEAD` (Python, `GF(2^8)`) | `2.61 KB/s` | Reference implementation |
 
 ### 4.3 Apples-to-Apples Pure Scalar Rust Benchmark (No SIMD, No AES-NI, No Tables)
 Same CPU, same compiler (`rustc 1.101.0 --release`, LTO), zero lookup tables:
@@ -94,15 +94,15 @@ Same CPU, same compiler (`rustc 1.101.0 --release`, LTO), zero lookup tables:
 | Cipher (Pure Scalar Rust) | Block | Throughput | Blocks/s | vs. Scalar `AES-256` |
 |---|---:|---:|---:|---:|
 | `AES-256` (CT, no AES-NI) | 16 B | `0.81 MB/s` | `53,367` | `1x` |
-| `Rubik-AEAD` (`GF(2^8)`, `a^254`) | 56 B | `1.16 MB/s` | `21,684` | `1.4x` |
-| `Rubik-AEAD-Fast` (`k=4`, `R=8`) | 56 B | `239.74 MB/s` | `4,489,076` | `296x` |
-| `Rubik-AEAD-Fast` (`k=4`, `R=4`) | 56 B | `498.08 MB/s` | `9,326,366` | `615x` |
+| `BDT-ARX-AEAD` (`GF(2^8)`, `a^254`) | 56 B | `1.16 MB/s` | `21,684` | `1.4x` |
+| `BDT-ARX-Fast` (`k=4`, `R=8`) | 56 B | `239.74 MB/s` | `4,489,076` | `296x` |
+| `BDT-ARX-Fast` (`k=4`, `R=4`) | 56 B | `498.08 MB/s` | `9,326,366` | `615x` |
 | `ChaCha20` (20 rounds, no SIMD) | 64 B | `510.89 - 519.17 MB/s` | `8,370,442` | `641x` |
-| **`BDT-ARX-20` (`rubik_turbo`, `R=20`)** | 64 B | **`552.25 MB/s`** | `~9,048,000` | **`682x`** |
-| **`BDT-ARX-16` (`rubik_turbo`, `R=16`)** | 64 B | **`674.46 MB/s`** | `~11,050,000` | **`833x`** |
+| **`BDT-ARX-20` (`bdt_arx`, `R=20`)** | 64 B | **`552.25 MB/s`** | `~9,048,000` | **`682x`** |
+| **`BDT-ARX-16` (`bdt_arx`, `R=16`)** | 64 B | **`674.46 MB/s`** | `~11,050,000` | **`833x`** |
 | `ChaCha8` (8 rounds, no SIMD) | 64 B | `1,255.82 - 1,276.90 MB/s` | `20,575,391` | `1,576x` |
 
-### 4.4 Empirical Cryptanalysis on Reduced-Round `Rubik-AEAD-Fast` (`cryptanalysis.rs`)
+### 4.4 Empirical Cryptanalysis on Reduced-Round `BDT-ARX-Fast` (`cryptanalysis.rs`)
 | Attack | `R = 1` | `R = 2` | `R = 4` (Default) |
 |---|---|---|---|
 | Differential (`100K` pairs, `e_0`) | `max|P-0.5| = 0.5000` (broken) | `max|P-0.5| = 0.5000` (broken) | `mean = 0.5000, max|P-0.5| = 0.0053` (pass) |
@@ -111,7 +111,7 @@ Same CPU, same compiler (`rustc 1.101.0 --release`, LTO), zero lookup tables:
 | Integral Cube (`4-bit`, 16 pts) | `49/56` zero bytes | `13/56` zero bytes | `0/56` zero bytes (pass) |
 | Integral Cube (`8-bit`, 256 pts) | `46/56` zero bytes | `10/56` zero bytes | `0/56` zero bytes (pass) |
 
-### 4.5 Empirical Cryptanalysis on `BDT-ARX` / `Rubik-Turbo` (`cryptanalysis_turbo.rs`)
+### 4.5 Empirical Cryptanalysis on `BDT-ARX` / `BDT-ARX` (`cryptanalysis_turbo.rs`)
 | Attack | `R = 8` (`1,399.59 MB/s`) | `R = 12` (`930.97 MB/s`) | `R = 16` (`674.46 MB/s`) | `R = 20` (`552.25 MB/s`) |
 |---|---|---|---|---|
 | Differential (`100K` pairs, `e_0`) | `max|P-0.5| = 0.4860` (broken) | `max|P-0.5| = 0.0216` (borderline) | `mean = 0.5000, max|P-0.5| = 0.0055` (pass) | `mean = 0.5000, max|P-0.5| = 0.0053` (pass) |
@@ -125,7 +125,7 @@ Same CPU, same compiler (`rustc 1.101.0 --release`, LTO), zero lookup tables:
 ---
 
 ## 5. Open Reduced-Round Cryptanalysis Challenge
-External cryptographers are explicitly invited to analyze and break reduced-round instances of `BDT-ARX` (`R = 8, 10, 12`), `Rubik-AEAD-Fast` (`R = 1, 2, 3`), and `Rubik-AEAD-GF256`:
+External cryptographers are explicitly invited to analyze and break reduced-round instances of `BDT-ARX` (`R = 8, 10, 12`), `BDT-ARX-Fast` (`R = 1, 2, 3`), and `BDT-ARX-GF256`:
 
 1. **Differential / Boomerang Trails:** Identify high-probability trails via MILP/SAT solvers across the parallel ARX half-rounds and 4-cycle cube permutation (or the causal `GF(2^8)` discrete-derivative layer).
 2. **Linear Approximations:** Bound the maximum linear hull correlation across `R = 12, 16, 20` rounds of `BDT-ARX`.

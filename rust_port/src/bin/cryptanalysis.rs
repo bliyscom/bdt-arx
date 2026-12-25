@@ -1,4 +1,4 @@
-//! Real Cryptanalysis Attack Suite on Reduced-Round Rubik-AEAD-Fast (R = 1, 2, 4).
+//! Real Cryptanalysis Attack Suite on Reduced-Round BDT-ARX-Fast (R = 1, 2, 4).
 //!
 //! Executes the exact attacks listed in SPECIFICATION.md Section 5:
 //!   1. Differential Trail Search (100,000 pairs, 1-bit input diff)
@@ -115,7 +115,7 @@ fn main() {
     let key: u64 = 0xDEAD_BEEF_CAFE_BABE;
     let out_bits = BLOCK_SIZE * 8; // 448 bits
 
-    println!("=== Real Cryptanalysis Attack Suite: Rubik-AEAD-Fast (R = 1, 2, 4) ===\n");
+    println!("=== Real Cryptanalysis Attack Suite: BDT-ARX-Fast (R = 1, 2, 4) ===\n");
 
     for &rounds in &[1usize, 2, 4] {
         println!("--- Rounds R = {rounds} ---");

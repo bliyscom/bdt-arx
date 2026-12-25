@@ -3,8 +3,8 @@
 //! Compares on the exact same CPU, compiler (rustc --release, LTO), and scalar rules:
 //!   1. ChaCha20 (standard 20-round ARX, pure scalar Rust)
 //!   2. ChaCha8  (8-round ARX, pure scalar Rust)
-//!   3. Rubik-AEAD-Fast (k=4, 56B, R=4 rounds, pure scalar Rust, zero tables)
-//!   4. Rubik-AEAD-Fast (k=4, 56B, R=8 rounds, 2x security margin, pure scalar Rust)
+//!   3. BDT-ARX-Fast (k=4, 56B, R=4 rounds, pure scalar Rust, zero tables)
+//!   4. BDT-ARX-Fast (k=4, 56B, R=8 rounds, 2x security margin, pure scalar Rust)
 
 use std::time::Instant;
 
@@ -79,7 +79,7 @@ fn arx_mix_56(s: &mut [u8; BLOCK_SIZE], rk: u64) {
 }
 
 #[inline(always)]
-fn rubik_fast(s: &mut [u8; BLOCK_SIZE], moves: &[[u8; BLOCK_SIZE]; NUM_MOVES], key: u64, ctr: u64, rounds: usize) {
+fn bdt_fast(s: &mut [u8; BLOCK_SIZE], moves: &[[u8; BLOCK_SIZE]; NUM_MOVES], key: u64, ctr: u64, rounds: usize) {
     let mut tmp = [0u8; BLOCK_SIZE];
     let mut st = key ^ ctr.wrapping_mul(0x9E37_79B9_7F4A_7C15);
     for _ in 0..rounds {
@@ -204,17 +204,17 @@ fn main() {
         println!("{:<34} | {:>10.2} | {:>12.0}", label, (n_cc * 64) as f64 / 1048576.0 / dt, n_cc as f64 / dt);
     }
 
-    // 3. Rubik-AEAD-Fast (pure scalar, NO SIMD, NO tables)
+    // 3. BDT-ARX-Fast (pure scalar, NO SIMD, NO tables)
     let moves = build_cube_moves();
     let mut rblk = [0x3Cu8; BLOCK_SIZE];
     let n_rk = 1_000_000usize;
     for &(label, r) in &[
-        ("Rubik-AEAD-Fast (scalar, R=4)", 4usize),
-        ("Rubik-AEAD-Fast (scalar, R=8)", 8),
+        ("BDT-ARX-Fast (scalar, R=4)", 4usize),
+        ("BDT-ARX-Fast (scalar, R=8)", 8),
     ] {
         let t0 = Instant::now();
         for i in 0..n_rk {
-            rubik_fast(&mut rblk, &moves, 0x0123_4567_89AB_CDEF, i as u64, r);
+            bdt_fast(&mut rblk, &moves, 0x0123_4567_89AB_CDEF, i as u64, r);
         }
         std::hint::black_box(&rblk);
         let dt = t0.elapsed().as_secs_f64();

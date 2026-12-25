@@ -1,6 +1,6 @@
-//! Rubik-Turbo: Zero-Handicap Register-Native 2x2x2 Cube Cipher (64B = 8 x u64).
+//! BDT-ARX: Zero-Handicap Register-Native 2x2x2 Cube Cipher (64B = 8 x u64).
 //!
-//! Fixes all 3 scalar CPU handicaps of Rubik-AEAD-Fast:
+//! Fixes all 3 scalar CPU handicaps of BDT-ARX-Fast:
 //!   1. Zero byte packing/unpacking: state lives strictly in 8 x u64 registers (64B).
 //!   2. Zero integer division (% 18): uses 1-cycle multiply-shift/mask (& 15).
 //!   3. Zero byte-copy loop: applies exact 2x2x2 cube face-twist 4-cycles directly
@@ -22,7 +22,7 @@ const FACE_CYCLES: [[usize; 4]; 16] = [
 ];
 
 #[inline(always)]
-fn rubik_turbo_block(w: &mut [u64; 8], rk_init: u64, rounds: usize) {
+fn bdt_arx_block(w: &mut [u64; 8], rk_init: u64, rounds: usize) {
     let mut k = rk_init;
     for _ in 0..rounds {
         // Fast constant-time subkey step (no division)
@@ -83,8 +83,8 @@ fn eval_sac(rounds: usize, n_trials: usize) -> f64 {
         }
         let mut w2 = w1;
         w2[i % 8] ^= 1u64 << (i % 64);
-        rubik_turbo_block(&mut w1, 0xDEAD_BEEF_CAFE_BABE, rounds);
-        rubik_turbo_block(&mut w2, 0xDEAD_BEEF_CAFE_BABE, rounds);
+        bdt_arx_block(&mut w1, 0xDEAD_BEEF_CAFE_BABE, rounds);
+        bdt_arx_block(&mut w2, 0xDEAD_BEEF_CAFE_BABE, rounds);
         for j in 0..8 {
             flips += (w1[j] ^ w2[j]).count_ones() as u64;
         }
@@ -93,7 +93,7 @@ fn eval_sac(rounds: usize, n_trials: usize) -> f64 {
 }
 
 fn main() {
-    println!("=== Rubik-Turbo (64B Register-Native) vs ChaCha8 & ChaCha20 (Pure Scalar Rust) ===");
+    println!("=== BDT-ARX (64B Register-Native) vs ChaCha8 & ChaCha20 (Pure Scalar Rust) ===");
     println!("{:<34} | {:>10} | {:>12} | {:>8}", "Cipher (64B block, scalar)", "MB/s", "Blocks/s", "PT SAC %");
     println!("{}", "-".repeat(74));
 
@@ -113,14 +113,14 @@ fn main() {
 
     let mut w = [0x3C3C_3C3C_3C3C_3C3Cu64; 8];
     for &(label, r) in &[
-        ("Rubik-Turbo (64B, R=4)", 4usize),
-        ("Rubik-Turbo (64B, R=8)", 8),
-        ("Rubik-Turbo (64B, R=12)", 12),
+        ("BDT-ARX (64B, R=4)", 4usize),
+        ("BDT-ARX (64B, R=8)", 8),
+        ("BDT-ARX (64B, R=12)", 12),
     ] {
         let sac = eval_sac(r, 2_000);
         let t0 = Instant::now();
         for i in 0..n {
-            rubik_turbo_block(&mut w, 0x0123_4567_89AB_CDEF ^ (i as u64), r);
+            bdt_arx_block(&mut w, 0x0123_4567_89AB_CDEF ^ (i as u64), r);
         }
         std::hint::black_box(&w);
         let dt = t0.elapsed().as_secs_f64();

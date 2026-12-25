@@ -1,6 +1,6 @@
 `timescale 1ns/1ps
 
-module tb_rubik_fast;
+module tb_bdt_fast;
     reg          clk = 1'b0;
     reg          rst_n = 1'b0;
     reg          start = 1'b0;
@@ -11,7 +11,7 @@ module tb_rubik_fast;
 
     always #2 clk = ~clk; // 250 MHz (4 ns period)
 
-    rubik_fast_core #(.ROUNDS(4)) dut (
+    bdt_fast_core #(.ROUNDS(4)) dut (
         .clk      (clk),
         .rst_n    (rst_n),
         .start    (start),

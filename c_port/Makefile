@@ -1,13 +1,13 @@
 CC=gcc
 CFLAGS=-O3 -std=c99 -Wall -Wextra
 
-all: rubik_aead
+all: bdt_aead
 
-rubik_aead: rubik_aead.c
-	$(CC) $(CFLAGS) rubik_aead.c -o rubik_aead
+bdt_aead: bdt_aead.c
+	$(CC) $(CFLAGS) bdt_aead.c -o bdt_aead
 
-run: rubik_aead
-	./rubik_aead
+run: bdt_aead
+	./bdt_aead
 
 clean:
-	rm -f rubik_aead rubik_aead.exe
+	rm -f bdt_aead bdt_aead.exe

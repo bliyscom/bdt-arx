@@ -1,5 +1,5 @@
 """
-Byte-Aligned GF(2^8) Hierarchical Rubik Cipher (Fixes Z_257 % 256 Fold Bias).
+Byte-Aligned GF(2^8) Hierarchical Cubic Cipher (Fixes Z_257 % 256 Fold Bias).
 
 Replaces Z_257 modular arithmetic with exact finite-field GF(2^8) arithmetic
 (irreducible polynomial x^8 + x^4 + x^3 + x + 1, 0x11B). Every symbol is an
@@ -23,7 +23,7 @@ import time
 import numpy as np
 from scipy.stats import chisquare
 
-from rubik_spn import build_cube_permutations
+from bdt_spn import build_cube_permutations
 
 
 def _build_gf256_tables() -> tuple[np.ndarray, np.ndarray]:
@@ -57,8 +57,8 @@ def gf_inv(a: int) -> int:
     return int(GF_EXP[255 - int(GF_LOG[a])])
 
 
-class HierarchicalRubikGF256:
-    """Exact byte-aligned reversible hierarchical Rubik cipher over GF(2^8)."""
+class HierarchicalBDTGF256:
+    """Exact byte-aligned reversible hierarchical cubic cipher over GF(2^8)."""
 
     def __init__(self, orders: tuple[int, ...] = (3, 4, 5), twists_per_level: int = 4) -> None:
         self.orders = orders
@@ -151,9 +151,9 @@ def runs_p(bits: np.ndarray) -> float:
 
 
 def main() -> None:
-    cipher = HierarchicalRubikGF256(orders=(3, 4, 5), twists_per_level=4)
+    cipher = HierarchicalBDTGF256(orders=(3, 4, 5), twists_per_level=4)
     rng = np.random.default_rng(7)
-    print("=== GF(2^8) Byte-Aligned Hierarchical Rubik Suite (3->4->5, T=4/lvl) ===")
+    print("=== GF(2^8) Byte-Aligned Hierarchical BDT Suite (3->4->5, T=4/lvl) ===")
 
     # 1. Bijectivity
     max_err = 0

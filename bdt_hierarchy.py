@@ -19,7 +19,7 @@ import hashlib
 import time
 import numpy as np
 
-from rubik_spn import build_cube_permutations, shannon_entropy
+from bdt_spn import build_cube_permutations, shannon_entropy
 
 PRIME = 257  # Fermat prime: invertible for all nonzero elements mod 257
 
@@ -28,7 +28,7 @@ def mod_inv(a: int, p: int = PRIME) -> int:
     return pow(int(a) % p, p - 2, p)
 
 
-class HierarchicalRubikCipher:
+class HierarchicalBDTCipher:
     """
     Exact reversible cipher chaining cube orders (e.g., [3, 4, 5]) over Z_p
     with discrete finite-difference mixing (no AES S-box).
@@ -122,7 +122,7 @@ def hamming_symbols_bits(a: np.ndarray, b: np.ndarray) -> float:
     return float(np.unpackbits(np.bitwise_xor(ab, bb)).mean() * 100.0)
 
 
-def eval_hierarchical(cipher: HierarchicalRubikCipher, n_trials: int = 120) -> dict[str, float]:
+def eval_hierarchical(cipher: HierarchicalBDTCipher, n_trials: int = 120) -> dict[str, float]:
     rng = np.random.default_rng(42)
     max_err = 0
     pt_flips, key_flips = [], []
@@ -165,7 +165,7 @@ def eval_hierarchical(cipher: HierarchicalRubikCipher, n_trials: int = 120) -> d
 
 
 def main() -> None:
-    print("Hierarchical Multi-Level Rubik Cipher (NO AES S-box, Prime Field Z_257 + Derivatives)")
+    print("Hierarchical Multi-Level Cubic Cipher (NO AES S-box, Prime Field Z_257 + Derivatives)")
     print(
         f"{'Hierarchy':<24} | {'Out':>4} | {'Err':>3} | {'PT SAC %':>8} | "
         f"{'Key SAC %':>9} | {'Entropy':>7} | {'Enc/s':>7}"
@@ -179,7 +179,7 @@ def main() -> None:
         ("3 -> 4 -> 5 (T=6/lvl)", (3, 4, 5), 6),
     ]
     for label, orders, t_lvl in configs:
-        c = HierarchicalRubikCipher(orders=orders, twists_per_level=t_lvl)
+        c = HierarchicalBDTCipher(orders=orders, twists_per_level=t_lvl)
         m = eval_hierarchical(c, n_trials=120)
         print(
             f"{label:<24} | {c.out_size:>4} | {m['max_err']:>3} | {m['pt_sac']:>7.2f}% | "

@@ -1,4 +1,4 @@
-//! Rubik-AEAD (Zero-Dependency Rust Constant-Time Port)
+//! BDT-ARX-AEAD (Zero-Dependency Rust Constant-Time Port)
 //!
 //! - Branchless, lookup-table-free GF(2^8) multiply & inversion (a^254 mod 0x11B)
 //! - Exact k = 4 (56-byte) Rubik's cube exterior surface permutations (18 moves)
@@ -175,7 +175,7 @@ fn main() {
 
     // 2. Zero-expansion round-trip
     let key_seed: u64 = 0x0123_4567_89AB_CDEF;
-    let msg = b"Rubik-AEAD Rust constant-time port zero-expansion round-trip test!";
+    let msg = b"BDT-ARX-AEAD Rust constant-time port zero-expansion round-trip test!";
     let ct = xor_stream(msg, &moves, key_seed);
     let rec = xor_stream(&ct, &moves, key_seed);
     let match_ok = ct.len() == msg.len() && rec == msg;

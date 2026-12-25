@@ -16,11 +16,11 @@ jobs:
           python-version: "3.11"
       - run: pip install -r requirements.txt
       - run: |
-          python rubik_spn.py
-          python rubik_hierarchy.py
+          python bdt_spn.py
+          python bdt_hierarchy.py
           python cryptanalysis_suite.py
-          python rubik_gf256_bench.py
-          python rubik_aead.py
+          python bdt_gf256_bench.py
+          python bdt_aead.py
           python benchmark_vs_standards.py
 
   c99:
@@ -29,8 +29,8 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           cd c_port
-          gcc -O3 -std=c99 -Wall -Wextra -Werror rubik_aead.c -o rubik_aead
-          ./rubik_aead
+          gcc -O3 -std=c99 -Wall -Wextra -Werror bdt_aead.c -o bdt_aead
+          ./bdt_aead
 
   rust:
     runs-on: ubuntu-latest
@@ -40,9 +40,9 @@ jobs:
       - run: |
           cd rust_port
           cargo build --release --locked
-          cargo run --release --locked --bin rubik-aead
-          cargo run --release --locked --bin rubik_fast
+          cargo run --release --locked --bin bdt-arx
+          cargo run --release --locked --bin bdt_fast
           cargo run --release --locked --bin apples_to_apples
-          cargo run --release --locked --bin rubik_turbo
+          cargo run --release --locked --bin bdt_arx
           cargo run --release --locked --bin cryptanalysis
           cargo run --release --locked --bin cryptanalysis_turbo

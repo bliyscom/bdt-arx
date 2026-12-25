@@ -22,20 +22,20 @@ See [`SPECIFICATION.md`](SPECIFICATION.md) for the complete OpenSSL (`AES-256-GC
 | `CITATION.cff` / `LICENSE` | Citation metadata and MIT license |
 | `reproduce.py` | Single-command cross-platform runner for all Python, C99, and Rust suites |
 | `.github/workflows/ci.yml` | CI workflow compiling and verifying Python, C99 (`-Wall -Wextra`), and Rust (`--release`) |
-| `rubik_spn.py` | Baseline SPN (`AES S-box` + `CubeMix` + 18-move Rubik P-layer) vs. pure permutation |
-| `rubik_hierarchy.py` | Multi-level `3x3 -> 4x4 -> 5x5` cipher over `Z_257` with discrete derivatives (no AES S-box) |
+| `bdt_spn.py` | Baseline SPN (`AES S-box` + `CubeMix` + 18-move Rubik P-layer) vs. pure permutation |
+| `bdt_hierarchy.py` | Multi-level `3x3 -> 4x4 -> 5x5` cipher over `Z_257` with discrete derivatives (no AES S-box) |
 | `cryptanalysis_suite.py` | Bijectivity, differential bias, chi-square, autocorrelation, and fixed-PT balance tests |
-| `rubik_gf256_bench.py` | Byte-aligned `GF(2^8)` (`0x11B`) suite fixing `% 256` fold bias |
-| `rubik_aead.py` | Constant-time, table-free zero-expansion AEAD (`128`-bit HMAC-SHA256 tag) |
+| `bdt_gf256_bench.py` | Byte-aligned `GF(2^8)` (`0x11B`) suite fixing `% 256` fold bias |
+| `bdt_aead.py` | Constant-time, table-free zero-expansion AEAD (`128`-bit HMAC-SHA256 tag) |
 | `benchmark_vs_standards.py` | Head-to-head comparison vs. OpenSSL `AES-256-GCM` and `ChaCha20-Poly1305` |
-| `c_port/rubik_aead.c` | Zero-dependency constant-time C99 port (`1.11 MB/s`, `gcc -O3 -std=c99 -Wall -Wextra`) |
+| `c_port/bdt_aead.c` | Zero-dependency constant-time C99 port (`1.11 MB/s`, `gcc -O3 -std=c99 -Wall -Wextra`) |
 | `rust_port/src/main.rs` | Zero-dependency constant-time Rust `GF(2^8)` port (`1.16 MB/s`) |
-| `rust_port/src/bin/rubik_fast.rs` | `k=4` (56B) ARX + 18-move face-twist cipher (`508.77 MB/s`, `47.45%` PT SAC) |
-| `rust_port/src/bin/rubik_turbo.rs` | Register-native `BDT-ARX` (`k=2`, `8 x u64`) vs. scalar `ChaCha8`/`ChaCha20` |
-| `rust_port/src/bin/apples_to_apples.rs` | Pure scalar Rust comparison: `AES-256` vs. `ChaCha20` vs. `ChaCha8` vs. `Rubik-AEAD-Fast` |
-| `rust_port/src/bin/cryptanalysis.rs` | Reduced-round attack suite on `Rubik-AEAD-Fast` (`R = 1, 2, 4`) |
+| `rust_port/src/bin/bdt_fast.rs` | `k=4` (56B) ARX + 18-move face-twist cipher (`508.77 MB/s`, `47.45%` PT SAC) |
+| `rust_port/src/bin/bdt_arx.rs` | Register-native `BDT-ARX` (`k=2`, `8 x u64`) vs. scalar `ChaCha8`/`ChaCha20` |
+| `rust_port/src/bin/apples_to_apples.rs` | Pure scalar Rust comparison: `AES-256` vs. `ChaCha20` vs. `ChaCha8` vs. `BDT-ARX-Fast` |
+| `rust_port/src/bin/cryptanalysis.rs` | Reduced-round attack suite on `BDT-ARX-Fast` (`R = 1, 2, 4`) |
 | `rust_port/src/bin/cryptanalysis_turbo.rs` | Full 5-attack suite on `BDT-ARX` (`R = 8, 12, 16, 20`) |
-| `hw/rubik_fast.v` | Synthesizable Verilog-2001 iterative core & `tb_rubik_fast.v` (250 MHz) |
+| `hw/bdt_arx.v` | Synthesizable Verilog-2001 iterative core & `tb_bdt_arx.v` (250 MHz) |
 
 ## Reproducing Everything
 ```bash
@@ -43,4 +43,4 @@ pip install -r requirements.txt
 python reproduce.py
 ```
 
-`reproduce.py` runs all Python tests, builds and executes `c_port/rubik_aead.c` (if `gcc` is available), and builds and runs all 6 Rust release binaries via `cargo` (locked by `rust_port/Cargo.lock` for deterministic builds).
+`reproduce.py` runs all Python tests, builds and executes `c_port/bdt_aead.c` (if `gcc` is available), and builds and runs all 6 Rust release binaries via `cargo` (locked by `rust_port/Cargo.lock` for deterministic builds).

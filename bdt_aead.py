@@ -1,5 +1,5 @@
 """
-Rubik-AEAD: Constant-Time, Zero-Expansion Authenticated Cipher over GF(2^8).
+BDT-ARX-AEAD: Constant-Time, Zero-Expansion Authenticated Cipher over GF(2^8).
 
 Upgrades over earlier prototypes:
   1. Constant-time, lookup-table-free GF(2^8) multiplication & inversion (a^254).
@@ -19,7 +19,7 @@ import hmac
 import time
 import numpy as np
 
-from rubik_spn import build_cube_permutations
+from bdt_spn import build_cube_permutations
 
 
 def ct_gf_mul(a: int, b: int) -> int:
@@ -53,7 +53,7 @@ def ct_gf_inv(a: int) -> int:
     return result & nz
 
 
-class RubikAEAD:
+class BDTAEAD:
     """
     Zero-expansion, constant-time Authenticated Encryption with Associated Data
     built on a k x k x k Rubik surface cipher over GF(2^8).
@@ -96,7 +96,7 @@ class RubikAEAD:
 
     def _compute_tag(self, key: bytes, nonce: bytes, ad: bytes, ciphertext: bytes) -> bytes:
         """Keyed 128-bit authentication tag binding nonce, AD, lengths, and ciphertext."""
-        mac_key = hashlib.sha256(key + b"RUBIK-AEAD-MAC").digest()
+        mac_key = hashlib.sha256(key + b"BDT-ARX-MAC").digest()
         h = hmac.new(mac_key, digestmod=hashlib.sha256)
         h.update(nonce)
         h.update(len(ad).to_bytes(8, "big"))
@@ -135,18 +135,18 @@ class RubikAEAD:
 
 
 def main() -> None:
-    print("=== Rubik-AEAD Verification Suite (k=4, 56-byte block, Constant-Time GF(2^8)) ===")
+    print("=== BDT-ARX-AEAD Verification Suite (k=4, 56-byte block, Constant-Time GF(2^8)) ===")
 
     # 1. Verify constant-time GF(2^8) inverse law: a * inv(a) == 1 for all a in 1..255
     inv_errs = sum(1 for a in range(1, 256) if ct_gf_mul(a, ct_gf_inv(a)) != 1)
     zero_ok = ct_gf_inv(0) == 0
     print(f"[1] Constant-Time GF(2^8) Inverse Law (1..255, 0->0): errors = {inv_errs}, zero_ok = {zero_ok} -> {'PASS' if inv_errs == 0 and zero_ok else 'FAIL'}")
 
-    aead = RubikAEAD(k=4, twists_per_round=4, rounds=2)
+    aead = BDTAEAD(k=4, twists_per_round=4, rounds=2)
     key = b"K" * 32
     nonce = b"N" * 16
     ad = b"header:v1|sender=walailak"
-    msg = b"Rubik-AEAD zero-expansion test payload across arbitrary length 1234567890!"
+    msg = b"BDT-ARX-AEAD zero-expansion test payload across arbitrary length 1234567890!"
 
     # 2. Zero-expansion & exact round-trip
     ct, tag = aead.seal(key, nonce, msg, ad=ad)

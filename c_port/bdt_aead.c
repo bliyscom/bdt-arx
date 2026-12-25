@@ -1,5 +1,5 @@
 /*
- * Rubik-AEAD (C99 Constant-Time Reference Port)
+ * BDT-ARX-AEAD (C99 Constant-Time Reference Port)
  *
  * - Branchless, lookup-table-free GF(2^8) multiply & inversion (a^254 mod 0x11B)
  * - Exact k=4 (56-byte) Rubik's cube exterior surface permutations (18 moves)
@@ -8,7 +8,7 @@
  * - Built-in correctness & throughput benchmark
  *
  * Build & run:
- *   gcc -O3 -std=c99 -Wall -Wextra rubik_aead.c -o rubik_aead && ./rubik_aead
+ *   gcc -O3 -std=c99 -Wall -Wextra bdt_aead.c -o bdt_aead && ./bdt_aead
  */
 
 #include <stdint.h>
@@ -116,8 +116,8 @@ static inline uint64_t xorshift64s(uint64_t *state) {
     return x * 0x2545F4914F6CDD1DULL;
 }
 
-/* Forward constant-time Rubik-GF(2^8) block permutation */
-static void rubik_permute_block(uint8_t s[BLOCK_SIZE], uint64_t key_seed, uint64_t ctr) {
+/* Forward constant-time BDT-ARX GF(2^8) block permutation */
+static void bdt_permute_block(uint8_t s[BLOCK_SIZE], uint64_t key_seed, uint64_t ctr) {
     uint8_t tmp[BLOCK_SIZE];
     uint64_t st = key_seed ^ (ctr * 0x9E3779B97F4A7C15ULL) ^ 0xA5A5A5A5A5A5A5A5ULL;
 
@@ -142,7 +142,7 @@ static void rubik_permute_block(uint8_t s[BLOCK_SIZE], uint64_t key_seed, uint64
 }
 
 /* Zero-expansion CTR-mode XOR encryption / decryption */
-static void rubik_xor_stream(
+static void bdt_xor_stream(
     const uint8_t *in, uint8_t *out, size_t len, uint64_t key_seed
 ) {
     uint8_t block[BLOCK_SIZE];
@@ -150,7 +150,7 @@ static void rubik_xor_stream(
     uint64_t ctr = 0;
     while (off < len) {
         for (int i = 0; i < BLOCK_SIZE; i++) block[i] = (uint8_t)((ctr + (uint64_t)i) ^ 0x5A);
-        rubik_permute_block(block, key_seed, ctr);
+        bdt_permute_block(block, key_seed, ctr);
         size_t chunk = (len - off < BLOCK_SIZE) ? (len - off) : BLOCK_SIZE;
         for (size_t i = 0; i < chunk; i++) out[off + i] = (uint8_t)(in[off + i] ^ block[i]);
         off += chunk;
@@ -172,11 +172,11 @@ int main(void) {
 
     /* 2. Verify zero-expansion round-trip */
     const uint64_t key_seed = 0x0123456789ABCDEFULL;
-    const char *msg = "Rubik-AEAD C99 constant-time port zero-expansion round-trip test!";
+    const char *msg = "BDT-ARX-AEAD C99 constant-time port zero-expansion round-trip test!";
     size_t len = strlen(msg);
     uint8_t ct[128], rec[128];
-    rubik_xor_stream((const uint8_t *)msg, ct, len, key_seed);
-    rubik_xor_stream(ct, rec, len, key_seed);
+    bdt_xor_stream((const uint8_t *)msg, ct, len, key_seed);
+    bdt_xor_stream(ct, rec, len, key_seed);
     int match = (memcmp(msg, rec, len) == 0);
     printf("[2] Zero-Expansion Round-Trip (len=%zu): match=%d -> %s\n",
            len, match, match ? "PASS" : "FAIL");
@@ -187,7 +187,7 @@ int main(void) {
     const int n_blocks = 10000;
     clock_t t0 = clock();
     for (int i = 0; i < n_blocks; i++) {
-        rubik_permute_block(blk, key_seed, (uint64_t)i);
+        bdt_permute_block(blk, key_seed, (uint64_t)i);
     }
     double elapsed = (double)(clock() - t0) / (double)CLOCKS_PER_SEC;
     double mb_s = ((double)n_blocks * BLOCK_SIZE / (1024.0 * 1024.0)) / (elapsed > 1e-9 ? elapsed : 1e-9);
