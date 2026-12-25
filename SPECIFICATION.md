@@ -76,6 +76,17 @@ For round `r = 0, ..., R-1` (`R = 4` default):
 | `Rubik-AEAD` (C99 `-O3`, `GF(2^8)`) | `1.11 MB/s` | Constant-time `a^254` scalar (`425x` vs. Python) |
 | `Rubik-AEAD` (Python, `GF(2^8)`) | `2.61 KB/s` | Reference implementation |
 
+### 4.3 Empirical Cryptanalysis on Reduced-Round `Rubik-AEAD-Fast` (`cryptanalysis.rs`)
+| Attack | `R = 1` | `R = 2` | `R = 4` (Default) |
+|---|---|---|---|
+| Differential (`100K` pairs, `e_0`) | `max|P-0.5| = 0.5000` (broken) | `max|P-0.5| = 0.5000` (broken) | **`mean = 0.5000, max|P-0.5| = 0.0053`** (resistant) |
+| Linear Bias (`50K` pairs) | `max|corr| = 0.0147` | `max|corr| = 0.0171` | **`max|corr| = 0.0155`** (resistant) |
+| Related-Key (`50K` pairs, `key^1`) | `max|P-0.5| = 0.3466` (broken) | `max|P-0.5| = 0.0087` | **`max|P-0.5| = 0.0065`** (resistant) |
+| Integral Cube (`4-bit`, 16 pts) | `49/56` zero bytes | `13/56` zero bytes | **`0/56` zero bytes** (resistant) |
+| Integral Cube (`8-bit`, 256 pts) | `46/56` zero bytes | `10/56` zero bytes | **`0/56` zero bytes** (resistant) |
+
+*Security margin note:* `R = 1` and `R = 2` are cleanly broken by differential and integral cube attacks, while all tested biases vanish by `R = 4` (matching ideal sampling noise `O(1/sqrt(N))`). A conservative deployment recommendation uses `R >= 8` (at least `2x` the empirical diffusion horizon) with a cryptographic PRF replacing `xorshift64*`.
+
 ---
 
 ## 5. Open Reduced-Round Cryptanalysis Challenge
