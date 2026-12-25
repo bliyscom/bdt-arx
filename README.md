@@ -1,0 +1,23 @@
+# Rubik-Net for Cryptography
+
+Exploratory workspace developing standalone, reversible cryptographic primitives built on the `k x k x k` Rubik's cube exterior surface graph (`k=3`: 26 nodes; `k=4`: 56 nodes; `k=5`: 98 nodes) and finite-field arithmetic.
+
+> **Note:** Research prototypes for benchmarking, formal analysis, and publication. Not yet independently audited for production deployment.
+
+## Files
+| File | Description |
+|---|---|
+| `rubik_spn.py` | Baseline SPN cipher (`AES S-box` + `CubeMix` + 18-move Rubik P-layer) vs. pure permutation (`0.48%` -> `46.20%` SAC) |
+| `rubik_hierarchy.py` | Multi-level `3x3 -> 4x4 -> 5x5` cipher over `Z_257` with discrete derivatives (no AES S-box; `50.07%` PT SAC, `49.99%` Key SAC) |
+| `cryptanalysis_suite.py` | Bijectivity, differential bias, chi-square (`Z_257` `p = 0.7123`), autocorrelation, and fixed-PT balance tests |
+| `rubik_gf256_bench.py` | Byte-aligned `GF(2^8)` (`0x11B`) upgrade fixing `% 256` fold bias (`chi2 = 221.12, p = 0.9385`, Monobit `p = 0.6745`, Runs `p = 0.5877`) |
+| `rubik_aead.py` | **Constant-time, lookup-table-free `Rubik-AEAD`**: zero expansion (`len(CT) == len(PT)`), 128-bit tag, 1-bit tamper rejection |
+
+## Running
+```bash
+python rubik_spn.py
+python rubik_hierarchy.py
+python cryptanalysis_suite.py
+python rubik_gf256_bench.py
+python rubik_aead.py
+```
