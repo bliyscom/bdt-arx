@@ -170,7 +170,7 @@ def main() -> int:
         ("6. Cumulative Sums (Backward)", test_cumsum(bits, False)),
         ("7. Approximate Entropy (m=2)", test_approx_entropy(bits, 2)),
         ("8a. Serial (m=2, p1)", p_s1),
-        ("8b. Serial (m=3->2, p2)", p_s2),
+        ("8b. Serial (m=2, p2)", p_s2),
     ]
     all_ok = True
     for name, pval in rows:
@@ -179,7 +179,7 @@ def main() -> int:
             all_ok = False
         print(f"{name:<34} | {pval:>9.4f} | {'PASS' if ok else 'FAIL':>6}")
     print("-" * 57)
-    print(f"Overall (threshold p >= 0.01): {'ALL 9/9 PASS' if all_ok else 'SOME FAILED'}")
+    print(f"Overall (threshold p >= 0.01): {'ALL 8 tests / 9 p-values PASS' if all_ok else 'SOME FAILED'}")
     return 0 if all_ok else 1
 
 

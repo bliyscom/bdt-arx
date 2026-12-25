@@ -32,10 +32,10 @@ module bdt_arx_v2_round (
         end
     endfunction
 
-    wire [63:0] rk0 = k_in[r_mod4]          + rc;
-    wire [63:0] rk1 = k_in[(r_mod4 + 2'd1)] + rotl64(rc, 17);
-    wire [63:0] rk2 = k_in[(r_mod4 + 2'd2)] + rotl64(rc, 31);
-    wire [63:0] rk3 = k_in[(r_mod4 + 2'd3)] + rotl64(rc, 47);
+    wire [63:0] rk0 = k_in[r_mod4]                + rc;
+    wire [63:0] rk1 = k_in[(r_mod4 + 2'd1) & 2'd3] + rotl64(rc, 17);
+    wire [63:0] rk2 = k_in[(r_mod4 + 2'd2) & 2'd3] + rotl64(rc, 31);
+    wire [63:0] rk3 = k_in[(r_mod4 + 2'd3) & 2'd3] + rotl64(rc, 47);
 
     // Parallel ARX half-rounds (bit rotations are zero-gate wiring)
     wire [63:0] a0 = w_in[0] + w_in[1] + rk0;
@@ -111,7 +111,11 @@ module bdt_arx_v2_core #(
             5'd13: rc = 64'h59F111F1B605D019;
             5'd14: rc = 64'h923F82A4AF194F9B;
             5'd15: rc = 64'hAB1C5ED5DA6D8118;
-            default: rc = 64'hD807AA98A3030242;
+            5'd16: rc = 64'hD807AA98A3030242;
+            5'd17: rc = 64'h12835B0145706FBE;
+            5'd18: rc = 64'h243185BE4EE4B28C;
+            5'd19: rc = 64'h550C7DC3D5FFB4E2;
+            default: rc = 64'h6A09E667F3BCC908;
         endcase
     end
 
