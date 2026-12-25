@@ -1,0 +1,48 @@
+name: BDT-ARX CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - run: |
+          python rubik_spn.py
+          python rubik_hierarchy.py
+          python cryptanalysis_suite.py
+          python rubik_gf256_bench.py
+          python rubik_aead.py
+          python benchmark_vs_standards.py
+
+  c99:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cd c_port
+          gcc -O3 -std=c99 -Wall -Wextra -Werror rubik_aead.c -o rubik_aead
+          ./rubik_aead
+
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: |
+          cd rust_port
+          cargo build --release --locked
+          cargo run --release --locked --bin rubik-aead
+          cargo run --release --locked --bin rubik_fast
+          cargo run --release --locked --bin apples_to_apples
+          cargo run --release --locked --bin rubik_turbo
+          cargo run --release --locked --bin cryptanalysis
+          cargo run --release --locked --bin cryptanalysis_turbo
