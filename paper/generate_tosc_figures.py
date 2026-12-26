@@ -109,7 +109,7 @@ def make_fig2_round_datapath() -> None:
     ax.set_xlim(0, 12.2)
     ax.set_ylim(0, 5.0)
     ax.axis("off")
-    ax.set_title("BDT-ARX v0.4 Round Function Datapath (4 Parallel 64-Bit Pairs + Zero-Gate Permutation)",
+    ax.set_title("BDT-ARX v0.5 (Mix2) Round Function Datapath (4 Parallel 64-Bit Pairs + Mix2 + Zero-Mux pi_5)",
                  fontsize=10.2, fontweight="bold", pad=8)
 
     def box(x, y, w, h, txt, fc=LIGHT_BLUE, ec=BLUE, fs=7.8, bold=False):
